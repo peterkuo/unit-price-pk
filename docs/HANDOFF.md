@@ -75,3 +75,11 @@ node tools/preview.mjs
 - 目前為 `v001 · Beta` 首版，無舊歷史版本（`history/index.json` 為 `[]`）。
 - 幣別切換僅更改顯示符號，不做跨國即時匯率換算（刻意維持零外連純離線）。
 - 下一步：**由常駐窗口「GH 發布員」依序執行 `gh repo create`、推送 `main`、啟用 GitHub Pages、核對線上與 GoatCounter，並投遞 `directory-queue` 同步公開目錄。**
+
+## GitHub 發布紀錄（GH 發布員）
+- **發布時間**：2026-12-26T11:00:45.890Z
+- **GitHub 儲存庫**：https://github.com/peterkuo/unit-price-pk（Public，分支 `main`）
+- **Pages 來源**：`main` 根目錄（`/`）
+- **正式網址**：https://peterkuo.github.io/unit-price-pk/
+- **發布版號**：v001
+- **公關佇列**：已透過 `publish-app.mjs unit-price-pk --sync --queue` 投遞至 `webApps` 待合批收錄。
