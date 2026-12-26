@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="author" content="TaiOne">
+  <meta name="theme-color" content="#f5f3ec">
+  <meta name="description" content="Compare 2 to 6 grocery prices across mixed units (g, kg, oz, lb, ml, L, sheets) and multi-buy promos to spot the best deal instantly. Offline, ad-free, private.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Unit Price PK">
+  <meta property="og:description" content="Compare 2–6 grocery prices across mixed units and promos instantly. Offline, ad-free, zero tracking.">
+  <title>Unit Price PK</title>
+  <!-- web:head -->
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" href="./icons/app-192.png">
+  <link rel="apple-touch-icon" href="./icons/app-180.png">
+  <link rel="stylesheet" href="./style.css">
+  <script defer src="./version.js"></script>
+  <script defer src="./locales.js"></script>
+  <script defer src="./calc.js"></script>
+  <script defer src="./app.js"></script>
+  <script defer src="./site.js"></script>
+  <script defer src="./download.js"></script>
+  <script defer src="./versions.js"></script>
+  <!-- /web:head -->
+</head>
+<body>
+  <main class="shell">
+    <header class="topbar">
+      <div class="brand-line">
+        <h1 class="app-title" data-text="appTitle">Unit Price PK</h1>
+        <span class="meta-inline" dir="ltr">
+          <small id="version"></small>
+          <span class="author-plain">by TaiOne</span>
+        </span>
+      </div>
+      <div class="top-actions">
+        <select id="language" aria-label="Language"></select>
+        <button id="help" type="button" class="icon-btn" aria-label="Help" aria-haspopup="dialog">?</button>
+      </div>
+    </header>
+
+    <section id="verdict" class="verdict" aria-live="polite" aria-atomic="true">
+      <div class="verdict-main">
+        <div class="verdict-eyebrow">
+          <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M12 3l2.2 4.6 5.1.7-3.7 3.6.9 5-4.5-2.4-4.5 2.4.9-5-3.7-3.6 5.1-.7z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+          </svg>
+          <span id="verdictLabel" data-text="bestDeal">Best deal</span>
+        </div>
+        <div class="verdict-winner-row">
+          <strong id="verdictName" class="verdict-name">—</strong>
+          <span id="verdictPrice" class="verdict-price" dir="ltr">—</span>
+        </div>
+        <p id="verdictSub" class="verdict-sub"></p>
+      </div>
+      <div class="verdict-tools">
+        <label class="inline-field">
+          <span class="field-caption" data-text="showPer">Show per</span>
+          <select id="displayBase" aria-label="Unit price display base"></select>
+        </label>
+        <button id="shareBtn" type="button" class="btn btn-quiet">
+          <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M12 4v11M8 8l4-4 4 4M5 14v4a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          <span data-text="share">Share</span>
+        </button>
+      </div>
+    </section>
+
+    <section class="control-bar" aria-label="Comparison controls">
+      <div class="segmented" role="group" id="modeGroup" aria-label="Unit category">
+        <button id="modeVolume" type="button" data-mode="volume" aria-pressed="true" data-text="modeVolume">Volume</button>
+        <button id="modeWeight" type="button" data-mode="weight" aria-pressed="false" data-text="modeWeight">Weight</button>
+        <button id="modeCount" type="button" data-mode="count" aria-pressed="false" data-text="modeCount">Count</button>
+      </div>
+      <div class="control-right">
+        <label class="inline-select">
+          <span class="sr-only" data-text="currency">Currency</span>
+          <select id="currency" aria-label="Currency">
+            <option value="$">$</option>
+            <option value="NT$">NT$</option>
+            <option value="HK$">HK$</option>
+            <option value="¥">¥</option>
+            <option value="₩">₩</option>
+            <option value="€">€</option>
+            <option value="£">£</option>
+            <option value="S$">S$</option>
+            <option value="A$">A$</option>
+            <option value="₹">₹</option>
+            <option value="฿">฿</option>
+            <option value="₫">₫</option>
+            <option value="Rp">Rp</option>
+            <option value="₺">₺</option>
+            <option value="₽">₽</option>
+            <option value="R$">R$</option>
+          </select>
+        </label>
+        <label class="inline-select">
+          <span class="sr-only" data-text="preset">Example</span>
+          <select id="presetSelect" aria-label="Example"></select>
+        </label>
+      </div>
+    </section>
+
+    <section id="itemsGrid" class="items-grid" aria-label="Items to compare"></section>
+
+    <section class="action-bar">
+      <button id="addItem" type="button" class="btn btn-primary">
+        <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M12 5v14M5 12h14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+        </svg>
+        <span id="addItemLabel">Add item</span>
+      </button>
+      <button id="saveSnapshot" type="button" class="btn btn-secondary">
+        <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M6 4h10l3 3v13H6zM9 4v5h6V4M9 20v-6h6v6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+        </svg>
+        <span data-text="saveList">Save</span>
+      </button>
+      <div class="action-spacer"></div>
+      <button id="undoBtn" type="button" class="btn btn-quiet" hidden data-text="undo">Undo</button>
+      <button id="clearBtn" type="button" class="btn btn-danger-quiet" data-text="clear">Clear</button>
+    </section>
+
+    <details id="savedPanel" class="saved-panel">
+      <summary class="saved-summary">
+        <span data-text="savedTitle">Saved comparisons</span>
+        <span id="savedCount" class="saved-count" dir="ltr">0</span>
+      </summary>
+      <div class="saved-body">
+        <div class="backup-row">
+          <button id="exportJson" type="button" class="btn btn-secondary" data-text="exportJson">Export JSON</button>
+          <button id="importJsonBtn" type="button" class="btn btn-secondary" data-text="importJson">Import JSON</button>
+          <input id="importJsonFile" type="file" accept=".json,application/json" hidden>
+          <span class="backup-hint" data-text="localOnly">Stored only on this device.</span>
+        </div>
+        <ul id="savedList" class="saved-list"></ul>
+        <p id="savedEmpty" class="saved-empty" data-text="savedEmpty">No saved comparisons yet.</p>
+      </div>
+    </details>
+  </main>
+
+  <dialog aria-labelledby="guide">
+    <form method="dialog" class="dialog-head">
+      <h2 id="guide" data-text="help">Help</h2>
+      <button id="close" class="icon-btn" aria-label="Close">×</button>
+    </form>
+    <p data-text="introHelp"></p>
+    <h3 data-text="howToTitle">Quick guide</h3>
+    <ul class="help-list">
+      <li data-text="tipUnits"></li>
+      <li data-text="tipPromos"></li>
+      <li data-text="tipBackup"></li>
+    </ul>
+    <!-- web:install -->
+    <button id="update" type="button" data-text="checkUpdate" hidden>Check for updates and install</button>
+    <p data-text="browserUpdates"></p>
+    <span id="updateStatus" role="status"></span>
+    <a id="offline" href="./offline.html" download="unit-price-pk.html">
+      <span data-text="download">Download offline HTML</span> <small dir="ltr">Ctrl+S · ⌘S</small>
+    </a>
+    <p data-text="downloadHelp"></p>
+    <details id="versions">
+      <summary data-text="pastTitle">Version history</summary>
+      <div class="current-version"><span data-text="pastCurrent">Current version</span> <bdi id="activeVersion" dir="ltr"></bdi></div>
+      <p data-text="pastHint"></p>
+      <p id="versionNotice" role="status" hidden></p>
+      <ul id="pastVersions"></ul>
+      <button id="allVersions" type="button" data-text="pastAll" hidden>Show all versions</button>
+    </details>
+    <h3>iPhone / iPad</h3>
+    <p data-text="installApple"></p>
+    <h3>Android</h3>
+    <p data-text="installAndroid"></p>
+    <!-- /web:install -->
+    <footer>
+      <p data-text="author"></p>
+      <div class="footer-links">
+        <a id="feedback" href="https://peterkuo.github.io/webApps/feedback/?app=unit-price-pk&amp;lang=en" target="_blank" rel="noopener noreferrer" data-text="feedback">Report issue / suggestion / wish</a>
+        <a href="./LICENSE" dir="ltr">© 2026 TaiOne · MIT License</a>
+      </div>
+    </footer>
+  </dialog>
+  <div id="toast" popover="manual" role="status" aria-live="polite"></div>
+</body>
+</html>
