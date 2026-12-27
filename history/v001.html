@@ -1,0 +1,4682 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; media-src data: blob:; base-uri 'none'; form-action 'none'">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="author" content="TaiOne">
+  <meta name="theme-color" content="#f5f3ec">
+  <meta name="description" content="Compare 2 to 6 grocery prices across mixed units (g, kg, oz, lb, ml, L, sheets) and multi-buy promos to spot the best deal instantly. Offline, ad-free, private.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Unit Price PK">
+  <meta property="og:description" content="Compare 2–6 grocery prices across mixed units and promos instantly. Offline, ad-free, zero tracking.">
+  <title>Unit Price PK</title>
+  <meta name="robots" content="noindex">
+  <style>
+:root {
+  --bg: #f5f3ec;
+  --surface: #fffef9;
+  --surface-alt: #f0ede3;
+  --ink: #25302a;
+  --ink-soft: #59635d;
+  --accent: #2c5e4a;
+  --accent-ink: #ffffff;
+  --win-bg: #eaf3ee;
+  --win-border: #2c5e4a;
+  --bar-track: #e6e3d8;
+  --bar-other: #b3b0a2;
+  --line: #dfdcd0;
+  --line-strong: #c9c5b6;
+  --danger: #8b3333;
+  --danger-bg: #f6eaea;
+  --radius: 14px;
+  --radius-sm: 10px;
+  --tap-min: 44px;
+  --top-gap: 28px;
+  font: 100%/1.45 system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  background: var(--bg);
+  color: var(--ink);
+}
+@supports (height: 1svh) {
+  :root { --top-gap: clamp(20px, 4svh, 44px); }
+}
+@media (max-height: 500px) {
+  :root { --top-gap: 14px; }
+}
+
+* { box-sizing: border-box; }
+html, body { max-width: 100%; overflow-x: clip; }
+body {
+  margin: 0;
+  padding: calc(env(safe-area-inset-top, 0px) + var(--top-gap))
+           max(14px, env(safe-area-inset-right))
+           max(24px, env(safe-area-inset-bottom))
+           max(14px, env(safe-area-inset-left));
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: flex;
+  justify-content: center;
+  background: var(--bg);
+  color: var(--ink);
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.shell {
+  width: min(100%, 72rem);
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.ui-icon {
+  width: 18px;
+  height: 18px;
+  flex: none;
+}
+
+/* Header */
+.topbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 12px;
+}
+.brand-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 10px;
+  min-width: 0;
+}
+.app-title {
+  margin: 0;
+  font-size: clamp(1.2rem, 2.8vw, 1.5rem);
+  font-weight: 700;
+  letter-spacing: -0.015em;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+.meta-inline {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 6px;
+  color: var(--ink-soft);
+  font-size: 0.82rem;
+  white-space: nowrap;
+  user-select: text;
+}
+.meta-inline small { font-size: inherit; }
+.author-plain { font-weight: 400; }
+.top-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-inline-start: auto;
+}
+
+/* Controls baseline */
+button, select, input, #offline {
+  font: inherit;
+  font-size: 1rem;
+  color: inherit;
+  min-height: var(--tap-min);
+  border-radius: var(--radius-sm);
+  touch-action: manipulation;
+}
+button, select, #offline {
+  border: 1px solid transparent;
+  background: var(--surface-alt);
+  padding: 8px 12px;
+  cursor: pointer;
+}
+button:hover:not(:disabled), select:hover, #offline:hover {
+  border-color: var(--line-strong);
+}
+button:active:not(:disabled) { filter: brightness(0.94); }
+button:disabled { opacity: 0.45; cursor: not-allowed; }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+
+#language {
+  min-width: 7.5rem;
+  max-width: 11.5rem;
+  padding-inline: 10px 8px;
+  background: var(--surface);
+  border-color: var(--line);
+}
+.icon-btn {
+  min-width: var(--tap-min);
+  padding: 8px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--surface);
+  border-color: var(--line);
+  font-weight: 600;
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  font-weight: 600;
+  padding: 8px 14px;
+  white-space: nowrap;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  text-align: center;
+}
+.btn-primary {
+  background: var(--accent);
+  color: var(--accent-ink);
+}
+.btn-primary:hover:not(:disabled) {
+  background: #244f3e;
+  border-color: transparent;
+}
+.btn-secondary {
+  background: var(--surface);
+  border-color: var(--line);
+}
+.btn-quiet {
+  background: transparent;
+  border-color: var(--line);
+  color: var(--ink);
+}
+.btn-danger-quiet {
+  background: transparent;
+  border-color: var(--line);
+  color: var(--danger);
+}
+.btn-danger-quiet:hover:not(:disabled) {
+  background: var(--danger-bg);
+  border-color: #d8b8b8;
+}
+
+/* Champion Verdict Strip */
+.verdict {
+  background: var(--win-bg);
+  border: 1.5px solid var(--win-border);
+  border-radius: var(--radius);
+  padding: 14px 16px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 16px;
+}
+.verdict.is-empty {
+  background: var(--surface);
+  border-color: var(--line-strong);
+}
+.verdict-main {
+  min-width: 0;
+  flex: 1 1 18rem;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+.verdict-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: var(--accent);
+  font-size: 0.85rem;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+}
+.verdict.is-empty .verdict-eyebrow { color: var(--ink-soft); }
+.verdict-winner-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 12px;
+  min-width: 0;
+}
+.verdict-name {
+  font-size: clamp(1.1rem, 2.5vw, 1.35rem);
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+.verdict-price {
+  font-size: clamp(1.35rem, 3.5vw, 1.9rem);
+  font-weight: 800;
+  color: var(--accent);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.02em;
+  line-height: 1.15;
+}
+.verdict.is-empty .verdict-price { color: var(--ink-soft); }
+.verdict-sub {
+  margin: 0;
+  color: var(--ink-soft);
+  font-size: 0.92rem;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+.verdict-tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 8px;
+}
+.inline-field {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+.field-caption {
+  font-size: 0.78rem;
+  color: var(--ink-soft);
+  font-weight: 600;
+}
+#displayBase {
+  background: var(--surface);
+  border-color: var(--line-strong);
+  min-width: 6.4rem;
+}
+
+/* Mode & Control Bar */
+.control-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 12px;
+}
+.segmented {
+  display: inline-flex;
+  flex-wrap: wrap;
+  background: var(--surface-alt);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 3px;
+  gap: 3px;
+}
+.segmented button {
+  background: transparent;
+  border: 0;
+  min-height: 40px;
+  padding: 6px 14px;
+  border-radius: 9px;
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: var(--ink-soft);
+  white-space: nowrap;
+}
+.segmented button[aria-pressed="true"] {
+  background: var(--surface);
+  color: var(--ink);
+  box-shadow: 0 1px 2px #00000014;
+}
+.control-right {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+.inline-select select {
+  background: var(--surface);
+  border-color: var(--line);
+  max-width: 100%;
+}
+#currency { min-width: 4.5rem; }
+#presetSelect { min-width: 9.5rem; max-width: 15rem; }
+
+/* Comparison Cards Grid */
+.items-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr));
+  gap: 12px;
+  min-width: 0;
+}
+.item-card {
+  background: var(--surface);
+  border: 1.5px solid var(--line);
+  border-radius: var(--radius);
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+  transition: border-color 0.14s ease, background-color 0.14s ease;
+}
+.item-card.is-winner {
+  background: var(--win-bg);
+  border-color: var(--win-border);
+}
+.card-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+.letter-badge {
+  width: 30px;
+  height: 30px;
+  flex: none;
+  border-radius: 999px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+  font-size: 0.9rem;
+  background: var(--surface-alt);
+  color: var(--ink);
+}
+.item-card.is-winner .letter-badge {
+  background: var(--accent);
+  color: var(--accent-ink);
+}
+.item-name-input {
+  flex: 1 1 6rem;
+  min-width: 0;
+  min-height: 44px;
+  padding: 6px 10px;
+  background: transparent;
+  border: 1px solid transparent;
+  border-bottom-color: var(--line);
+  border-radius: 6px;
+  font-weight: 600;
+}
+.item-name-input:hover { background: var(--bg); }
+.item-name-input:focus { background: var(--surface); border-color: var(--accent); }
+.remove-btn {
+  min-width: 44px;
+  min-height: 44px;
+  padding: 6px;
+  flex: none;
+  background: transparent;
+  border: 1px solid transparent;
+  color: var(--ink-soft);
+  font-size: 1.25rem;
+  line-height: 1;
+}
+.remove-btn:hover:not(:disabled) {
+  background: var(--danger-bg);
+  color: var(--danger);
+  border-color: transparent;
+}
+.remove-btn[hidden] { display: none; }
+
+/* Card Readout + Bar */
+.readout-box {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 10px 12px;
+  background: var(--bg);
+  border-radius: 10px;
+}
+.item-card.is-winner .readout-box { background: #ffffffb8; }
+.readout-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 4px 8px;
+}
+.unit-price-out {
+  font-size: clamp(1.22rem, 2.5vw, 1.45rem);
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.02em;
+  overflow-wrap: anywhere;
+}
+.item-card.is-winner .unit-price-out { color: var(--accent); }
+.rank-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 9px;
+  border-radius: 999px;
+  font-size: 0.8rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  background: var(--surface-alt);
+  color: var(--ink-soft);
+  white-space: nowrap;
+}
+.rank-badge.is-win {
+  background: var(--accent);
+  color: var(--accent-ink);
+}
+.rank-badge.is-high {
+  background: #ede4df;
+  color: #6f4232;
+}
+.cost-bar-track {
+  height: 7px;
+  width: 100%;
+  background: var(--bar-track);
+  border-radius: 999px;
+  overflow: hidden;
+}
+.cost-bar-fill {
+  height: 100%;
+  width: 0%;
+  border-radius: 999px;
+  background: var(--bar-other);
+  transition: width 0.16s ease;
+}
+.item-card.is-winner .cost-bar-fill { background: var(--accent); }
+.formula-text {
+  font-size: 0.83rem;
+  color: var(--ink-soft);
+  font-variant-numeric: tabular-nums;
+  min-height: 1.25em;
+  overflow-wrap: anywhere;
+}
+
+/* Form rows inside card */
+.field-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 0.72fr);
+  gap: 8px;
+}
+.size-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(5.6rem, 0.88fr);
+  gap: 8px;
+}
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+.field label {
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--ink-soft);
+  overflow-wrap: anywhere;
+}
+.field input, .field select {
+  width: 100%;
+  min-width: 0;
+  padding: 8px 10px;
+  background: var(--surface);
+  border: 1px solid var(--line-strong);
+  font-variant-numeric: tabular-nums;
+}
+.field input:focus, .field select:focus {
+  border-color: var(--accent);
+}
+.promo-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 8px;
+}
+.promo-row.has-param {
+  grid-template-columns: minmax(0, 1.35fr) minmax(5rem, 0.65fr);
+}
+.promo-param-field[hidden] { display: none; }
+
+/* Action Bar */
+.action-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding-top: 2px;
+}
+.action-spacer { flex: 1 1 0.5rem; }
+#undoBtn[hidden] { display: none; }
+
+/* Saved Comparisons & JSON Backup */
+.saved-panel {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  margin-top: 4px;
+}
+.saved-summary {
+  list-style: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 12px 16px;
+  min-height: 48px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.saved-summary::-webkit-details-marker { display: none; }
+.saved-summary::after {
+  content: "▾";
+  color: var(--ink-soft);
+  font-size: 0.9rem;
+  margin-inline-start: auto;
+  transition: transform 0.15s ease;
+}
+.saved-panel[open] .saved-summary::after { transform: rotate(180deg); }
+.saved-count {
+  background: var(--surface-alt);
+  color: var(--ink-soft);
+  border-radius: 999px;
+  padding: 2px 9px;
+  font-size: 0.82rem;
+  font-variant-numeric: tabular-nums;
+}
+.saved-body {
+  border-top: 1px solid var(--line);
+  padding: 12px 16px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.backup-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.backup-hint {
+  font-size: 0.84rem;
+  color: var(--ink-soft);
+}
+.saved-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.saved-item {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 12px;
+  padding: 10px 12px;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+}
+.saved-meta {
+  min-width: 0;
+  flex: 1 1 12rem;
+}
+.saved-title-line {
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+.saved-sub-line {
+  font-size: 0.84rem;
+  color: var(--ink-soft);
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+.saved-actions {
+  display: flex;
+  gap: 6px;
+}
+.saved-empty {
+  margin: 0;
+  color: var(--ink-soft);
+  font-size: 0.92rem;
+}
+.saved-empty[hidden] { display: none; }
+
+/* Dialog / Help */
+dialog {
+  color: inherit;
+  width: min(92vw, 30rem);
+  max-height: 86dvh;
+  overflow: auto;
+  border: 0;
+  border-radius: 18px;
+  background: var(--surface);
+  padding: 20px;
+  box-shadow: 0 20px 60px #0000002e;
+}
+dialog::backdrop { background: #262d294d; }
+.dialog-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 8px;
+}
+h2 { margin: 0; font-size: 1.25rem; }
+h3 { margin: 1rem 0 0.25rem; font-size: 1rem; }
+p { margin: 0.25rem 0 0.5rem; }
+.help-list {
+  margin: 0.25rem 0 0.9rem;
+  padding-inline-start: 1.25rem;
+  font-size: 0.94rem;
+}
+.help-list li { margin-bottom: 0.35rem; }
+#offline {
+  display: block;
+  margin-top: 1rem;
+  text-align: center;
+  text-decoration: none;
+  font-weight: 600;
+  background: var(--surface-alt);
+  border-color: var(--line);
+  overflow-wrap: anywhere;
+}
+footer {
+  border-top: 1px solid var(--line-strong);
+  margin-top: 1.5rem;
+  padding-top: 1rem;
+  font-size: 0.92rem;
+}
+.footer-links {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.25rem;
+}
+.footer-links a {
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+}
+footer a, summary { color: var(--accent); cursor: pointer; }
+pre { white-space: pre-wrap; overflow-wrap: anywhere; }
+
+#update[hidden] { display: none; }
+#update { max-width: 100%; padding: 8px 12px; border-radius: 10px; background: var(--surface-alt); overflow-wrap: anywhere; }
+#update:disabled { opacity: 0.6; }
+#updateStatus:not(:empty) { display: block; margin-block: 6px; font-size: 0.94rem; }
+
+/* Release chooser inside Help */
+#versions { margin-block: 1rem; border-block: 1px solid var(--line); overflow-wrap: anywhere; }
+#versions summary { display: list-item; margin: 0; padding-block: 12px; min-height: 46px; font-weight: 600; cursor: pointer; color: var(--accent); }
+#versions[open] { padding-bottom: 10px; }
+#versions p { margin: 6px 0 12px; font-size: 0.94rem; line-height: 1.5; }
+.current-version { font-weight: 600; }
+#pastVersions { list-style: none; padding: 0; margin: 0; }
+#pastVersions li { display: flex; align-items: center; gap: 6px; padding: 8px 0; border-top: 1px solid var(--line); flex-wrap: wrap; }
+#pastVersions div { flex: 1 0 6rem; font-weight: 600; font-variant-numeric: tabular-nums; }
+#pastVersions time { display: block; font-weight: 400; font-size: 0.85rem; color: var(--ink-soft); }
+#pastVersions a, #allVersions { display: flex; align-items: center; justify-content: center; font: inherit; color: inherit; background: var(--line); text-decoration: none; padding: 8px 12px; border-radius: 12px; min-width: 48px; min-height: 44px; text-align: center; touch-action: manipulation; }
+#pastVersions span { display: flex; flex-wrap: wrap; gap: 6px; flex: 2 0 max-content; max-width: 100%; }
+#pastVersions a { flex: 1 0 auto; min-width: 4rem; max-width: 100%; overflow-wrap: break-word; }
+#allVersions { width: 100%; margin-top: 4px; cursor: pointer; }
+#versions [hidden] { display: none; }
+#versions :focus-visible { outline: 2px solid currentColor; outline-offset: -2px; }
+#pastVersions a:active { opacity: 0.72; }
+
+#toast {
+  position: fixed;
+  inset: auto auto calc(env(safe-area-inset-bottom, 0px) + 18px) 50%;
+  transform: translateX(-50%);
+  margin: 0;
+  padding: 10px 18px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--ink);
+  color: var(--surface);
+  font-size: 0.94rem;
+  max-width: min(92vw, 24rem);
+  text-align: center;
+  box-shadow: 0 6px 20px #00000033;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.18s ease;
+}
+#toast:popover-open, #toast.show { opacity: 1; }
+
+@media (max-width: 520px) {
+  .verdict { padding: 12px 14px; }
+  .item-card { padding: 12px; }
+  .top-actions { width: 100%; justify-content: flex-end; }
+  #language { flex: 1 1 auto; max-width: none; }
+  .segmented { width: 100%; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .segmented button { padding: 6px 6px; font-size: 0.9rem; overflow: hidden; text-overflow: ellipsis; }
+  .control-right { width: 100%; display: grid; grid-template-columns: auto minmax(0, 1fr); }
+  #presetSelect { width: 100%; min-width: 0; max-width: none; }
+  .verdict-tools { width: 100%; justify-content: space-between; }
+  .action-bar .btn { flex: 1 1 auto; }
+  .action-spacer { display: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+</style>
+</head>
+<body>
+  <main class="shell">
+    <header class="topbar">
+      <div class="brand-line">
+        <h1 class="app-title" data-text="appTitle">Unit Price PK</h1>
+        <span class="meta-inline" dir="ltr">
+          <small id="version"></small>
+          <span class="author-plain">by TaiOne</span>
+        </span>
+      </div>
+      <div class="top-actions">
+        <select id="language" aria-label="Language"></select>
+        <button id="help" type="button" class="icon-btn" aria-label="Help" aria-haspopup="dialog">?</button>
+      </div>
+    </header>
+
+    <section id="verdict" class="verdict" aria-live="polite" aria-atomic="true">
+      <div class="verdict-main">
+        <div class="verdict-eyebrow">
+          <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M12 3l2.2 4.6 5.1.7-3.7 3.6.9 5-4.5-2.4-4.5 2.4.9-5-3.7-3.6 5.1-.7z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+          </svg>
+          <span id="verdictLabel" data-text="bestDeal">Best deal</span>
+        </div>
+        <div class="verdict-winner-row">
+          <strong id="verdictName" class="verdict-name">—</strong>
+          <span id="verdictPrice" class="verdict-price" dir="ltr">—</span>
+        </div>
+        <p id="verdictSub" class="verdict-sub"></p>
+      </div>
+      <div class="verdict-tools">
+        <label class="inline-field">
+          <span class="field-caption" data-text="showPer">Show per</span>
+          <select id="displayBase" aria-label="Unit price display base"></select>
+        </label>
+        <button id="shareBtn" type="button" class="btn btn-quiet">
+          <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M12 4v11M8 8l4-4 4 4M5 14v4a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          <span data-text="share">Share</span>
+        </button>
+      </div>
+    </section>
+
+    <section class="control-bar" aria-label="Comparison controls">
+      <div class="segmented" role="group" id="modeGroup" aria-label="Unit category">
+        <button id="modeVolume" type="button" data-mode="volume" aria-pressed="true" data-text="modeVolume">Volume</button>
+        <button id="modeWeight" type="button" data-mode="weight" aria-pressed="false" data-text="modeWeight">Weight</button>
+        <button id="modeCount" type="button" data-mode="count" aria-pressed="false" data-text="modeCount">Count</button>
+      </div>
+      <div class="control-right">
+        <label class="inline-select">
+          <span class="sr-only" data-text="currency">Currency</span>
+          <select id="currency" aria-label="Currency">
+            <option value="$">$</option>
+            <option value="NT$">NT$</option>
+            <option value="HK$">HK$</option>
+            <option value="¥">¥</option>
+            <option value="₩">₩</option>
+            <option value="€">€</option>
+            <option value="£">£</option>
+            <option value="S$">S$</option>
+            <option value="A$">A$</option>
+            <option value="₹">₹</option>
+            <option value="฿">฿</option>
+            <option value="₫">₫</option>
+            <option value="Rp">Rp</option>
+            <option value="₺">₺</option>
+            <option value="₽">₽</option>
+            <option value="R$">R$</option>
+          </select>
+        </label>
+        <label class="inline-select">
+          <span class="sr-only" data-text="preset">Example</span>
+          <select id="presetSelect" aria-label="Example"></select>
+        </label>
+      </div>
+    </section>
+
+    <section id="itemsGrid" class="items-grid" aria-label="Items to compare"></section>
+
+    <section class="action-bar">
+      <button id="addItem" type="button" class="btn btn-primary">
+        <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M12 5v14M5 12h14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+        </svg>
+        <span id="addItemLabel">Add item</span>
+      </button>
+      <button id="saveSnapshot" type="button" class="btn btn-secondary">
+        <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M6 4h10l3 3v13H6zM9 4v5h6V4M9 20v-6h6v6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+        </svg>
+        <span data-text="saveList">Save</span>
+      </button>
+      <div class="action-spacer"></div>
+      <button id="undoBtn" type="button" class="btn btn-quiet" hidden data-text="undo">Undo</button>
+      <button id="clearBtn" type="button" class="btn btn-danger-quiet" data-text="clear">Clear</button>
+    </section>
+
+    <details id="savedPanel" class="saved-panel">
+      <summary class="saved-summary">
+        <span data-text="savedTitle">Saved comparisons</span>
+        <span id="savedCount" class="saved-count" dir="ltr">0</span>
+      </summary>
+      <div class="saved-body">
+        <div class="backup-row">
+          <button id="exportJson" type="button" class="btn btn-secondary" data-text="exportJson">Export JSON</button>
+          <button id="importJsonBtn" type="button" class="btn btn-secondary" data-text="importJson">Import JSON</button>
+          <input id="importJsonFile" type="file" accept=".json,application/json" hidden>
+          <span class="backup-hint" data-text="localOnly">Stored only on this device.</span>
+        </div>
+        <ul id="savedList" class="saved-list"></ul>
+        <p id="savedEmpty" class="saved-empty" data-text="savedEmpty">No saved comparisons yet.</p>
+      </div>
+    </details>
+  </main>
+
+  <dialog aria-labelledby="guide">
+    <form method="dialog" class="dialog-head">
+      <h2 id="guide" data-text="help">Help</h2>
+      <button id="close" class="icon-btn" aria-label="Close">×</button>
+    </form>
+    <p data-text="introHelp"></p>
+    <h3 data-text="howToTitle">Quick guide</h3>
+    <ul class="help-list">
+      <li data-text="tipUnits"></li>
+      <li data-text="tipPromos"></li>
+      <li data-text="tipBackup"></li>
+    </ul>
+    <p data-text="fixedVersion"></p>
+    <footer>
+      <p data-text="author"></p>
+      <div class="footer-links">
+        <a id="feedback" href="https://peterkuo.github.io/webApps/feedback/?app=unit-price-pk&amp;lang=en" target="_blank" rel="noopener noreferrer" data-text="feedback">Report issue / suggestion / wish</a>
+        <details dir="ltr" lang="en"><summary>© 2026 TaiOne · MIT License</summary><pre>MIT License
+
+Copyright (c) 2026 TaiOne
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.</pre></details>
+      </div>
+    </footer>
+  </dialog>
+  <div id="toast" popover="manual" role="status" aria-live="polite"></div>
+<script>
+const RELEASE = 'v001';
+</script>
+<script>
+'use strict';
+
+const messages = {
+  "en": {
+    "name": "English",
+    "pastTitle": "Version history",
+    "pastCurrent": "Current version",
+    "pastHint": "Open a fixed version in a new tab with separate settings, or download its HTML file. Your current app stays unchanged.",
+    "openPast": "Open",
+    "savePast": "Download",
+    "pastAll": "Show all versions",
+    "pastLoading": "Loading…",
+    "pastEmpty": "No earlier versions available.",
+    "pastUnavailable": "Connect to the internet and reopen version history to retry.",
+    "language": "Language",
+    "auto": "Automatic",
+    "help": "Help",
+    "close": "Close",
+    "installApple": "In Safari, tap Share → Add to Home Screen → Add.",
+    "installAndroid": "In Chrome, open the ⋮ menu and choose Install or Add to Home screen. Follow the prompts.",
+    "download": "Download offline HTML",
+    "browserUpdates": "Your browser checks for updates when you open this page.",
+    "updates": "To update this installed app, select “Check for updates and install”. The new version takes effect next time you open it.",
+    "downloadHelp": "Save the current version as an offline HTML file. This does not update the installed app. Download again for a newer version.",
+    "fixedVersion": "The HTML file never updates itself, even online. Download it again for a newer version.",
+    "author": "TaiOne sounds like Taiwan. If these little tools make your day a bit easier, I hope they’ll bring Taiwan a little closer to your heart.",
+    "feedback": "Report issue / suggestion / wish",
+    "clear": "Clear",
+    "checkUpdate": "Check for updates and install",
+    "checking": "Checking…",
+    "latest": "Already up to date.",
+    "updated": "Update saved. It will apply next time you open the app.",
+    "updateFailed": "Update failed. Try again when online.",
+    "appTitle": "Unit Price PK",
+    "bestDeal": "Best deal",
+    "tieVerdict": "Tied best deal",
+    "showPer": "Show per",
+    "share": "Share",
+    "modeVolume": "Volume",
+    "modeWeight": "Weight",
+    "modeCount": "Count",
+    "currency": "Currency",
+    "preset": "Example",
+    "presetPlaceholder": "Examples…",
+    "presetDrinks": "Milk (ml / L)",
+    "presetPantry": "Coffee (g / kg / lb)",
+    "presetTissue": "Tissue (sheets × packs)",
+    "addItemCount": "Add item ({n}/{max})",
+    "saveList": "Save",
+    "undo": "Undo",
+    "savedTitle": "Saved comparisons",
+    "exportJson": "Export JSON",
+    "importJson": "Import JSON",
+    "localOnly": "Stored only on this device.",
+    "savedEmpty": "No saved comparisons yet.",
+    "savedUntitled": "Comparison",
+    "itemCountWord": "{n} items",
+    "loadBtn": "Load",
+    "deleteBtn": "Delete",
+    "introHelp": "Compare 2 to 6 items side-by-side across mixed units and store promos to spot the lowest true unit price instantly.",
+    "howToTitle": "Quick guide",
+    "tipUnits": "Switch Volume, Weight, or Count. Mix units freely (e.g. 936 ml vs 1.85 L, or 500 g vs 1 lb).",
+    "tipPromos": "Packs multiplies quantity per shelf price. Pick Buy 1 Get 1, 2nd 50% off, % off, or coupon to calculate exact checkout cost.",
+    "tipBackup": "Save snapshots locally and export/import a JSON backup anytime. Works offline with zero ads or uploads.",
+    "itemDefault": "Item {id}",
+    "itemNameLabel": "Name for item {id}",
+    "removeItem": "Remove item {id}",
+    "priceLabel": "Shelf price",
+    "packsLabel": "Packs / qty",
+    "sizeLabel": "Size per pack",
+    "unitLabel": "Unit",
+    "promoLabel": "Promo",
+    "pctOffInput": "% off",
+    "amtOffInput": "− Off",
+    "needInput": "Enter price & size",
+    "enterHint": "Enter a valid price and size.",
+    "winBadge": "#1 Best",
+    "tieBadge": "#1 Tie",
+    "formulaReadout": "Pay {pay} · Get {qty}",
+    "emptyVerdict": "Enter prices to compare",
+    "emptySub": "Add price and size for at least two items.",
+    "needOneMore": "Fill in another item to compare.",
+    "allSamePrice": "All valid items have the same unit price.",
+    "saveVsSecond": "Save {pct}% vs 2nd",
+    "saveVsHighest": "Save {pct}% vs highest",
+    "presetLoadedToast": "Example loaded",
+    "clearedToast": "Cleared (Undo available)",
+    "undoneToast": "Undone",
+    "savedToast": "Saved on this device",
+    "loadedToast": "Comparison loaded",
+    "deletedToast": "Deleted",
+    "exportedToast": "JSON backup downloaded",
+    "importedToast": "Backup imported",
+    "importFailedToast": "Invalid JSON backup file",
+    "copiedToast": "Result copied",
+    "copyFailedToast": "Could not copy",
+    "sampleBottle": "Regular bottle",
+    "sampleJug": "Family jug",
+    "sampleTwin": "Twin pack",
+    "sampleBag": "Standard bag",
+    "sampleFamily": "Family bag",
+    "samplePound": "Imported lb",
+    "sampleTissueA": "Value 100s",
+    "sampleTissueB": "Tall 120s",
+    "sampleTissueC": "Coupon pack",
+    "u_ml": "ml",
+    "u_l": "L",
+    "u_floz": "fl oz",
+    "u_pt": "pt",
+    "u_gal": "gal",
+    "u_g": "g",
+    "u_kg": "kg",
+    "u_mg": "mg",
+    "u_oz": "oz",
+    "u_lb": "lb",
+    "u_jin": "catty (600g)",
+    "u_pc": "pcs",
+    "u_pk10": "×10 pcs",
+    "u_dz": "dozen",
+    "u_pk100": "×100 pcs",
+    "d_ml": "ml",
+    "d_100ml": "100 ml",
+    "d_l": "L",
+    "d_floz": "fl oz",
+    "d_g": "g",
+    "d_100g": "100 g",
+    "d_kg": "kg",
+    "d_oz": "oz",
+    "d_lb": "lb",
+    "d_jin": "600 g",
+    "d_pc": "pc",
+    "d_10pc": "10 pcs",
+    "d_100pc": "100 pcs",
+    "p_none": "No promo",
+    "p_b1g1": "Buy 1 Get 1",
+    "p_b2g1": "Buy 2 Get 1",
+    "p_b3g1": "Buy 3 Get 1",
+    "p_second50": "2nd 50% off",
+    "p_pctOff": "% off",
+    "p_amtOff": "− Amount off"
+  },
+  "zh-TW": {
+    "name": "繁體中文",
+    "pastTitle": "歷史版本",
+    "pastCurrent": "目前版本",
+    "pastHint": "開啟舊版會另開分頁，版本固定、設定分開保存，不影響目前版本。也可下載單檔 HTML。",
+    "openPast": "開啟",
+    "savePast": "下載",
+    "pastAll": "顯示全部版本",
+    "pastLoading": "載入中…",
+    "pastEmpty": "目前沒有可用的舊版。",
+    "pastUnavailable": "無法載入。請確認網路連線後重新展開歷史版本。",
+    "language": "語言",
+    "auto": "自動偵測",
+    "help": "使用說明",
+    "close": "關閉",
+    "installApple": "在 Safari 點「分享」→「加入主畫面」→「加入」。",
+    "installAndroid": "在 Chrome 點「⋮」，選擇「安裝」或「加到主畫面」，再依畫面提示操作。",
+    "download": "下載離線版 HTML",
+    "browserUpdates": "連網開啟或重新載入時，瀏覽器會自動檢查並套用新版。",
+    "updates": "主畫面版只在你按「檢查更新並安裝」時更新，下次開啟時生效。",
+    "downloadHelp": "另存目前版本為離線 HTML。下載不會更新主畫面版。要用新版，請更新後再下載。",
+    "fixedVersion": "離線 HTML 即使連網也不會自動更新。想用新版時，請重新下載。",
+    "author": "TaiOne，諧音「臺灣」。希望你喜歡這些小工具，也因此多喜歡臺灣一點。",
+    "feedback": "回報問題／建議／敲碗",
+    "clear": "清除",
+    "checkUpdate": "檢查更新並安裝",
+    "checking": "檢查中…",
+    "latest": "已是最新版。",
+    "updated": "新版已下載，下次開啟時生效。",
+    "updateFailed": "更新失敗，請確認連線後再試。",
+    "appTitle": "單價比價神機",
+    "bestDeal": "最划算冠軍",
+    "tieVerdict": "並列最划算",
+    "showPer": "換算基準",
+    "share": "分享",
+    "modeVolume": "容量",
+    "modeWeight": "重量",
+    "modeCount": "數量/抽",
+    "currency": "幣別",
+    "preset": "範例",
+    "presetPlaceholder": "載入範例…",
+    "presetDrinks": "鮮奶（ml / L）",
+    "presetPantry": "咖啡豆（g / kg / lb）",
+    "presetTissue": "衛生紙（抽 × 包）",
+    "addItemCount": "新增商品（{n}/{max}）",
+    "saveList": "儲存紀錄",
+    "undo": "復原",
+    "savedTitle": "已儲存的比價紀錄",
+    "exportJson": "匯出 JSON",
+    "importJson": "匯入 JSON",
+    "localOnly": "僅保存於本機裝置。",
+    "savedEmpty": "目前沒有儲存的紀錄。",
+    "savedUntitled": "比價紀錄",
+    "itemCountWord": "{n} 件商品",
+    "loadBtn": "載入",
+    "deleteBtn": "刪除",
+    "introHelp": "同屏比對 2–6 件商品，自動換算容量、重量、抽數與多件折／折價券，一眼選出真正最划算的冠軍。",
+    "howToTitle": "快速說明",
+    "tipUnits": "可自由切換容量、重量、數量，並混用單位（如 936 ml 比 1.85 L、500 g 比 1 lb、台斤 600g）。",
+    "tipPromos": "「包數／件數」會乘上單包規格；選擇買一送一、第二件半價、％折數或現折金額，即時算出實際結帳單價。",
+    "tipBackup": "可把常買品項存進紀錄，隨時一鍵匯出或匯入 JSON 備份；零廣告、免登入、斷網離線照常使用。",
+    "itemDefault": "商品 {id}",
+    "itemNameLabel": "商品 {id} 名稱",
+    "removeItem": "移除商品 {id}",
+    "priceLabel": "標價",
+    "packsLabel": "包數 / 件數",
+    "sizeLabel": "單包規格",
+    "unitLabel": "單位",
+    "promoLabel": "優惠折扣",
+    "pctOffInput": "折抵 % (例 10=9折)",
+    "amtOffInput": "現折金額",
+    "needInput": "待輸入",
+    "enterHint": "請輸入有效標價與規格。",
+    "winBadge": "#1 最划算",
+    "tieBadge": "#1 並列",
+    "formulaReadout": "實付 {pay} · 實得 {qty}",
+    "emptyVerdict": "輸入價格即可比價",
+    "emptySub": "請至少填寫兩件商品的標價與規格。",
+    "needOneMore": "再填一件商品即可開始比較。",
+    "allSamePrice": "目前商品換算單價完全相同。",
+    "saveVsSecond": "比第 2 名省 {pct}%",
+    "saveVsHighest": "比最貴省 {pct}%",
+    "presetLoadedToast": "已載入範例",
+    "clearedToast": "已清空（可按復原）",
+    "undoneToast": "已復原",
+    "savedToast": "已儲存至本機紀錄",
+    "loadedToast": "已載入比價紀錄",
+    "deletedToast": "已刪除紀錄",
+    "exportedToast": "已下載 JSON 備份",
+    "importedToast": "已匯入備份",
+    "importFailedToast": "JSON 備份格式無效",
+    "copiedToast": "已複製比價結果",
+    "copyFailedToast": "無法複製",
+    "sampleBottle": "標準瓶裝",
+    "sampleJug": "家庭號大瓶",
+    "sampleTwin": "雙瓶特惠組",
+    "sampleBag": "一般包裝",
+    "sampleFamily": "家庭量販袋",
+    "samplePound": "進口磅裝",
+    "sampleTissueA": "100抽超值箱",
+    "sampleTissueB": "120抽加厚串",
+    "sampleTissueC": "90抽折價組",
+    "u_ml": "ml",
+    "u_l": "L",
+    "u_floz": "fl oz",
+    "u_pt": "pt",
+    "u_gal": "gal",
+    "u_g": "g",
+    "u_kg": "kg",
+    "u_mg": "mg",
+    "u_oz": "oz",
+    "u_lb": "lb",
+    "u_jin": "台斤(600g)",
+    "u_pc": "個/抽",
+    "u_pk10": "10入",
+    "u_dz": "打(12)",
+    "u_pk100": "100入",
+    "d_ml": "ml",
+    "d_100ml": "100 ml",
+    "d_l": "L",
+    "d_floz": "fl oz",
+    "d_g": "g",
+    "d_100g": "100 g",
+    "d_kg": "kg",
+    "d_oz": "oz",
+    "d_lb": "lb",
+    "d_jin": "台斤(600g)",
+    "d_pc": "1 個/抽",
+    "d_10pc": "10 個/抽",
+    "d_100pc": "100 個/抽",
+    "p_none": "無優惠",
+    "p_b1g1": "買一送一",
+    "p_b2g1": "買二送一",
+    "p_b3g1": "買三送一",
+    "p_second50": "第二件半價",
+    "p_pctOff": "減 %（例 12=88折）",
+    "p_amtOff": "現折金額（券）"
+  },
+  "zh-CN": {
+    "name": "简体中文",
+    "pastTitle": "历史版本",
+    "pastCurrent": "当前版本",
+    "pastHint": "旧版会在新标签页中打开，版本固定，设置单独保存，不影响当前版本。也可下载单个 HTML 文件。",
+    "openPast": "打开",
+    "savePast": "下载",
+    "pastAll": "显示全部版本",
+    "pastLoading": "正在加载…",
+    "pastEmpty": "暂无可用的旧版。",
+    "pastUnavailable": "加载失败。请联网后重新展开历史版本。",
+    "language": "语言",
+    "auto": "自动检测",
+    "help": "使用说明",
+    "close": "关闭",
+    "installApple": "在 Safari 中点“分享”→“添加到主屏幕”→“添加”。",
+    "installAndroid": "在 Chrome 中点按“⋮”，选择“安装”或“添加到主屏幕”，再按提示操作。",
+    "download": "下载离线版 HTML",
+    "browserUpdates": "浏览器每次打开时自动检查并更新。",
+    "updates": "主屏幕版仅在你点击“检查更新并安装”时更新，下次打开时生效。",
+    "downloadHelp": "将当前版本另存为离线 HTML。下载不会更新已安装的应用。更新后请重新下载。",
+    "fixedVersion": "离线 HTML 即使联网也不会自动更新。想用新版时，请重新下载。",
+    "author": "TaiOne，谐音“台湾”。希望你喜欢这些小工具，也因此多喜欢台湾一点。",
+    "feedback": "反馈问题／建议／许愿",
+    "clear": "清除",
+    "checkUpdate": "检查更新并安装",
+    "checking": "检查中…",
+    "latest": "已是最新版。",
+    "updated": "新版已下载，下次打开时生效。",
+    "updateFailed": "更新失败，请检查网络后重试。",
+    "appTitle": "单价比价神器",
+    "bestDeal": "最划算冠军",
+    "tieVerdict": "并列最划算",
+    "showPer": "换算基准",
+    "share": "分享",
+    "modeVolume": "容量",
+    "modeWeight": "重量",
+    "modeCount": "数量/抽",
+    "currency": "币别",
+    "preset": "示例",
+    "presetPlaceholder": "载入示例…",
+    "presetDrinks": "鲜奶（ml / L）",
+    "presetPantry": "咖啡豆（g / kg / lb）",
+    "presetTissue": "抽纸（抽 × 包）",
+    "addItemCount": "添加商品（{n}/{max}）",
+    "saveList": "保存记录",
+    "undo": "撤销",
+    "savedTitle": "已保存的比价记录",
+    "exportJson": "导出 JSON",
+    "importJson": "导入 JSON",
+    "localOnly": "仅保存在本机设备。",
+    "savedEmpty": "暂无保存的记录。",
+    "savedUntitled": "比价记录",
+    "itemCountWord": "{n} 件商品",
+    "loadBtn": "载入",
+    "deleteBtn": "删除",
+    "introHelp": "同屏对比 2–6 件商品，自动换算容量、重量、抽数与多件折／优惠券，一眼找出真正最划算的商品。",
+    "howToTitle": "快速说明",
+    "tipUnits": "可自由切换容量、重量、数量，并混用单位（如 936 ml 比 1.85 L、500 g 比 1 lb）。",
+    "tipPromos": "“包数／件数”会乘上单包规格；选择买一送一、第二件半价、立减 % 或满减券，即时算出真实单价。",
+    "tipBackup": "可把常购商品保存为记录，随时一键导出或导入 JSON 备份；零广告、免登录、离线可用。",
+    "itemDefault": "商品 {id}",
+    "itemNameLabel": "商品 {id} 名称",
+    "removeItem": "移除商品 {id}",
+    "priceLabel": "标价",
+    "packsLabel": "包数 / 件数",
+    "sizeLabel": "单包规格",
+    "unitLabel": "单位",
+    "promoLabel": "优惠折扣",
+    "pctOffInput": "立减 %",
+    "amtOffInput": "立减金额",
+    "needInput": "待输入",
+    "enterHint": "请输入有效标价与规格。",
+    "winBadge": "#1 最划算",
+    "tieBadge": "#1 并列",
+    "formulaReadout": "实付 {pay} · 实得 {qty}",
+    "emptyVerdict": "输入价格即可比价",
+    "emptySub": "请至少填写两件商品的标价与规格。",
+    "needOneMore": "再填一件商品即可开始对比。",
+    "allSamePrice": "当前商品换算单价相同。",
+    "saveVsSecond": "比第 2 名省 {pct}%",
+    "saveVsHighest": "比最贵省 {pct}%",
+    "presetLoadedToast": "已载入示例",
+    "clearedToast": "已清空（可撤销）",
+    "undoneToast": "已撤销",
+    "savedToast": "已保存到本机",
+    "loadedToast": "已载入记录",
+    "deletedToast": "已删除",
+    "exportedToast": "已下载 JSON 备份",
+    "importedToast": "已导入备份",
+    "importFailedToast": "JSON 备份格式无效",
+    "copiedToast": "已复制比价结果",
+    "copyFailedToast": "无法复制",
+    "sampleBottle": "标准瓶装",
+    "sampleJug": "家庭大瓶",
+    "sampleTwin": "双瓶组合",
+    "sampleBag": "标准袋装",
+    "sampleFamily": "家庭大袋",
+    "samplePound": "进口磅装",
+    "sampleTissueA": "100抽超值装",
+    "sampleTissueB": "120抽加厚装",
+    "sampleTissueC": "90抽用券装",
+    "u_ml": "ml",
+    "u_l": "L",
+    "u_floz": "fl oz",
+    "u_pt": "pt",
+    "u_gal": "gal",
+    "u_g": "g",
+    "u_kg": "kg",
+    "u_mg": "mg",
+    "u_oz": "oz",
+    "u_lb": "lb",
+    "u_jin": "600g(台斤)",
+    "u_pc": "个/抽",
+    "u_pk10": "10入",
+    "u_dz": "打(12)",
+    "u_pk100": "100入",
+    "d_ml": "ml",
+    "d_100ml": "100 ml",
+    "d_l": "L",
+    "d_floz": "fl oz",
+    "d_g": "g",
+    "d_100g": "100 g",
+    "d_kg": "kg",
+    "d_oz": "oz",
+    "d_lb": "lb",
+    "d_jin": "600 g",
+    "d_pc": "1 个/抽",
+    "d_10pc": "10 个/抽",
+    "d_100pc": "100 个/抽",
+    "p_none": "无优惠",
+    "p_b1g1": "买一送一",
+    "p_b2g1": "买二送一",
+    "p_b3g1": "买三送一",
+    "p_second50": "第二件半价",
+    "p_pctOff": "立减 %",
+    "p_amtOff": "立减金额"
+  },
+  "ja": {
+    "name": "日本語",
+    "pastTitle": "バージョン履歴",
+    "pastCurrent": "現在のバージョン",
+    "pastHint": "旧版は別のタブで開きます。自動更新はなく、設定は別に保存されます。現在の版には影響しません。HTML ファイルもダウンロードできます。",
+    "openPast": "開く",
+    "savePast": "ダウンロード",
+    "pastAll": "すべてのバージョンを表示",
+    "pastLoading": "読み込み中…",
+    "pastEmpty": "利用できる旧版はありません。",
+    "pastUnavailable": "接続を確認して履歴を開き直してください。",
+    "language": "言語",
+    "auto": "自動",
+    "help": "使い方",
+    "close": "閉じる",
+    "installApple": "Safari で「共有」→「ホーム画面に追加」→「追加」。",
+    "installAndroid": "Chrome で「⋮」をタップし、「インストール」または「ホーム画面に追加」を選んで画面の指示に従います。",
+    "download": "オフライン版 HTML を保存",
+    "browserUpdates": "ブラウザでは開くたびに更新を確認します。",
+    "updates": "インストール版は「更新を確認してインストール」を押したときだけ更新され、次回起動時に反映されます。",
+    "downloadHelp": "現在の版をオフライン用 HTML として保存します。インストール版は更新されません。更新後に再度ダウンロードしてください。",
+    "fixedVersion": "HTML ファイルはオンラインでも自動更新されません。新版を使うには再度ダウンロードしてください。",
+    "author": "TaiOne は「台湾」と響きが似ています。この小さなツールを気に入って、台湾のことも少し好きになってくれたらうれしいです。",
+    "feedback": "不具合報告・ご提案・リクエスト",
+    "clear": "クリア",
+    "checkUpdate": "更新を確認してインストール",
+    "checking": "確認中…",
+    "latest": "最新のバージョンです。",
+    "updated": "次回起動時に新しいバージョンが適用されます。",
+    "updateFailed": "更新できませんでした。接続を確認して再試行してください。",
+    "appTitle": "単価比較ツール",
+    "bestDeal": "最安チャンピオン",
+    "tieVerdict": "同率最安",
+    "showPer": "比較単位",
+    "share": "共有",
+    "modeVolume": "容量",
+    "modeWeight": "重さ",
+    "modeCount": "個数/枚",
+    "currency": "通貨",
+    "preset": "例",
+    "presetPlaceholder": "サンプル…",
+    "presetDrinks": "牛乳（ml / L）",
+    "presetPantry": "コーヒー（g / kg）",
+    "presetTissue": "ティッシュ（枚 × 個）",
+    "addItemCount": "商品を追加 ({n}/{max})",
+    "saveList": "保存",
+    "undo": "元に戻す",
+    "savedTitle": "保存した比較",
+    "exportJson": "JSON書出",
+    "importJson": "JSON読込",
+    "localOnly": "この端末にのみ保存されます。",
+    "savedEmpty": "保存された比較はありません。",
+    "savedUntitled": "比較メモ",
+    "itemCountWord": "{n} 商品",
+    "loadBtn": "開く",
+    "deleteBtn": "削除",
+    "introHelp": "2〜6商品を並べて単位と割引を自動換算し、本当にお得な商品を即座に表示します。",
+    "howToTitle": "使い方",
+    "tipUnits": "容量・重さ・個数を切り替え、ml と L や g と kg の混在比較ができます。",
+    "tipPromos": "パック数とセール（2個目半額、1個無料、%割引、値引）から実質単価を計算します。",
+    "tipBackup": "比較メモを端末に保存し、JSONでバックアップできます。広告なし・オフライン対応。",
+    "itemDefault": "商品 {id}",
+    "itemNameLabel": "商品 {id} の名前",
+    "removeItem": "商品 {id} を削除",
+    "priceLabel": "価格",
+    "packsLabel": "個数/パック",
+    "sizeLabel": "1個あたり量",
+    "unitLabel": "単位",
+    "promoLabel": "割引",
+    "pctOffInput": "% 割引",
+    "amtOffInput": "値引額",
+    "needInput": "未入力",
+    "enterHint": "価格と量を入力してください。",
+    "winBadge": "1位 最安",
+    "tieBadge": "1位 同率",
+    "formulaReadout": "支払 {pay} · 合計 {qty}",
+    "emptyVerdict": "価格を入力して比較",
+    "emptySub": "2商品以上の価格と量を入力してください。",
+    "needOneMore": "もう1商品入力すると比較できます。",
+    "allSamePrice": "すべて同じ単価です。",
+    "saveVsSecond": "2位より {pct}% お得",
+    "saveVsHighest": "最高値より {pct}% お得",
+    "presetLoadedToast": "サンプルを読み込みました",
+    "clearedToast": "消去しました",
+    "undoneToast": "元に戻しました",
+    "savedToast": "端末に保存しました",
+    "loadedToast": "読み込みました",
+    "deletedToast": "削除しました",
+    "exportedToast": "JSONを保存しました",
+    "importedToast": "JSONを読み込みました",
+    "importFailedToast": "JSON形式が正しくありません",
+    "copiedToast": "コピーしました",
+    "copyFailedToast": "コピーできません",
+    "sampleBottle": "レギュラー",
+    "sampleJug": "大容量",
+    "sampleTwin": "2本セット",
+    "sampleBag": "標準袋",
+    "sampleFamily": "お徳用袋",
+    "samplePound": "輸入ポンド",
+    "sampleTissueA": "100組×12",
+    "sampleTissueB": "120組×10",
+    "sampleTissueC": "90組クーポン",
+    "u_ml": "ml",
+    "u_l": "L",
+    "u_floz": "fl oz",
+    "u_pt": "pt",
+    "u_gal": "gal",
+    "u_g": "g",
+    "u_kg": "kg",
+    "u_mg": "mg",
+    "u_oz": "oz",
+    "u_lb": "lb",
+    "u_jin": "600g(斤)",
+    "u_pc": "個/組",
+    "u_pk10": "×10",
+    "u_dz": "ダース(12)",
+    "u_pk100": "×100",
+    "d_ml": "ml",
+    "d_100ml": "100 ml",
+    "d_l": "L",
+    "d_floz": "fl oz",
+    "d_g": "g",
+    "d_100g": "100 g",
+    "d_kg": "kg",
+    "d_oz": "oz",
+    "d_lb": "lb",
+    "d_jin": "600 g",
+    "d_pc": "1個/組",
+    "d_10pc": "10個/組",
+    "d_100pc": "100個/組",
+    "p_none": "割引なし",
+    "p_b1g1": "1個買うと1個無料",
+    "p_b2g1": "2個買うと1個無料",
+    "p_b3g1": "3個買うと1個無料",
+    "p_second50": "2個目半額",
+    "p_pctOff": "% 割引",
+    "p_amtOff": "値引額"
+  },
+  "ko": {
+    "name": "한국어",
+    "pastTitle": "버전 기록",
+    "pastCurrent": "현재 버전",
+    "pastHint": "이전 버전은 새 탭에서 열리며 자동으로 업데이트되지 않습니다. 설정은 별도로 저장되며 현재 버전에는 영향을 주지 않습니다. HTML 파일도 받을 수 있습니다.",
+    "openPast": "열기",
+    "savePast": "다운로드",
+    "pastAll": "모든 버전 표시",
+    "pastLoading": "불러오는 중…",
+    "pastEmpty": "사용 가능한 이전 버전이 없습니다.",
+    "pastUnavailable": "인터넷 연결을 확인하고 버전 기록을 다시 여세요.",
+    "language": "언어",
+    "auto": "자동",
+    "help": "도움말",
+    "close": "닫기",
+    "installApple": "Safari에서 공유 → 홈 화면에 추가 → 추가를 탭하세요.",
+    "installAndroid": "Chrome에서 ⋮ 메뉴를 열고 설치 또는 홈 화면에 추가를 선택한 다음 화면 안내를 따르세요.",
+    "download": "오프라인 HTML 다운로드",
+    "browserUpdates": "브라우저에서는 열 때마다 업데이트를 확인합니다.",
+    "updates": "설치된 앱은 ‘업데이트 확인 및 설치’를 누를 때만 업데이트됩니다. 다음 실행부터 적용됩니다.",
+    "downloadHelp": "현재 버전을 오프라인 HTML로 저장합니다. 설치된 앱은 업데이트되지 않습니다. 업데이트 후 다시 다운로드하세요.",
+    "fixedVersion": "HTML 파일은 인터넷에 연결해도 자동으로 업데이트되지 않습니다. 새 버전은 다시 다운로드하세요.",
+    "author": "TaiOne은 대만의 영어 이름인 Taiwan과 발음이 비슷해요. 이 작은 도구들이 마음에 드셨다면 대만도 조금 더 좋아해 주시면 좋겠어요.",
+    "feedback": "문제 신고 / 제안 / 새 앱 요청",
+    "clear": "초기화",
+    "checkUpdate": "업데이트 확인 및 설치",
+    "checking": "확인 중…",
+    "latest": "최신 버전입니다.",
+    "updated": "새 버전은 다음에 열 때 적용됩니다.",
+    "updateFailed": "업데이트에 실패했습니다. 연결을 확인하고 다시 시도하세요.",
+    "appTitle": "단가 비교 계산기",
+    "bestDeal": "최저가 1위",
+    "tieVerdict": "공동 1위",
+    "showPer": "기준 단위",
+    "share": "공유",
+    "modeVolume": "용량",
+    "modeWeight": "무게",
+    "modeCount": "수량/매",
+    "currency": "통화",
+    "preset": "예시",
+    "presetPlaceholder": "예시 불러오기…",
+    "presetDrinks": "우유 (ml / L)",
+    "presetPantry": "커피 (g / kg)",
+    "presetTissue": "티슈 (매 × 팩)",
+    "addItemCount": "상품 추가 ({n}/{max})",
+    "saveList": "저장",
+    "undo": "실행 취소",
+    "savedTitle": "저장된 비교",
+    "exportJson": "JSON 내보내기",
+    "importJson": "JSON 가져오기",
+    "localOnly": "이 기기에만 저장됩니다.",
+    "savedEmpty": "저장된 비교가 없습니다.",
+    "savedUntitled": "비교 기록",
+    "itemCountWord": "{n}개 상품",
+    "loadBtn": "불러오기",
+    "deleteBtn": "삭제",
+    "introHelp": "2~6개 상품의 단위와 행사 할인을 자동 환산해 진짜 최저가 상품을 바로 찾아줍니다.",
+    "howToTitle": "빠른 안내",
+    "tipUnits": "용량, 무게, 수량을 바꾸고 ml와 L, g과 kg을 섞어서 비교할 수 있습니다.",
+    "tipPromos": "묶음 수량과 1+1, 2+1, 두 번째 50%, % 할인, 쿠폰 금액을 반영합니다.",
+    "tipBackup": "자주 사는 품목을 저장하고 JSON으로 백업할 수 있습니다. 광고 없이 오프라인 지원.",
+    "itemDefault": "상품 {id}",
+    "itemNameLabel": "상품 {id} 이름",
+    "removeItem": "상품 {id} 삭제",
+    "priceLabel": "가격",
+    "packsLabel": "수량/팩",
+    "sizeLabel": "팩당 용량",
+    "unitLabel": "단위",
+    "promoLabel": "할인",
+    "pctOffInput": "% 할인",
+    "amtOffInput": "할인액",
+    "needInput": "입력 필요",
+    "enterHint": "유효한 가격과 크기를 입력하세요.",
+    "winBadge": "1위 최저가",
+    "tieBadge": "1위 동률",
+    "formulaReadout": "결제 {pay} · 총 {qty}",
+    "emptyVerdict": "가격을 입력해 비교하세요",
+    "emptySub": "최소 2개 상품의 가격과 크기를 입력하세요.",
+    "needOneMore": "상품 하나를 더 입력하세요.",
+    "allSamePrice": "단가가 모두 동일합니다.",
+    "saveVsSecond": "2위보다 {pct}% 절약",
+    "saveVsHighest": "최고가보다 {pct}% 절약",
+    "presetLoadedToast": "예시를 불러왔습니다",
+    "clearedToast": "비웠습니다",
+    "undoneToast": "복원했습니다",
+    "savedToast": "기기에 저장됨",
+    "loadedToast": "불러왔습니다",
+    "deletedToast": "삭제됨",
+    "exportedToast": "JSON 다운로드됨",
+    "importedToast": "백업 가져오기 완료",
+    "importFailedToast": "올바르지 않은 JSON 파일",
+    "copiedToast": "복사됨",
+    "copyFailedToast": "복사 실패",
+    "sampleBottle": "기본 병",
+    "sampleJug": "대용량 통",
+    "sampleTwin": "2개 묶음",
+    "sampleBag": "기본 봉지",
+    "sampleFamily": "대용량 팩",
+    "samplePound": "파운드 팩",
+    "sampleTissueA": "100매 12입",
+    "sampleTissueB": "120매 10입",
+    "sampleTissueC": "90매 쿠폰팩",
+    "u_ml": "ml",
+    "u_l": "L",
+    "u_floz": "fl oz",
+    "u_pt": "pt",
+    "u_gal": "gal",
+    "u_g": "g",
+    "u_kg": "kg",
+    "u_mg": "mg",
+    "u_oz": "oz",
+    "u_lb": "lb",
+    "u_jin": "600g",
+    "u_pc": "개/매",
+    "u_pk10": "×10",
+    "u_dz": "다스(12)",
+    "u_pk100": "×100",
+    "d_ml": "ml",
+    "d_100ml": "100 ml",
+    "d_l": "L",
+    "d_floz": "fl oz",
+    "d_g": "g",
+    "d_100g": "100 g",
+    "d_kg": "kg",
+    "d_oz": "oz",
+    "d_lb": "lb",
+    "d_jin": "600 g",
+    "d_pc": "1개/매",
+    "d_10pc": "10개/매",
+    "d_100pc": "100개/매",
+    "p_none": "할인 없음",
+    "p_b1g1": "1+1",
+    "p_b2g1": "2+1",
+    "p_b3g1": "3+1",
+    "p_second50": "2번째 50% 할인",
+    "p_pctOff": "% 할인",
+    "p_amtOff": "금액 할인"
+  },
+  "es": {
+    "name": "Español",
+    "pastTitle": "Historial de versiones",
+    "pastCurrent": "Versión actual",
+    "pastHint": "Abre una versión fija en otra pestaña con ajustes independientes o descarga el archivo HTML. La versión actual no cambia.",
+    "openPast": "Abrir",
+    "savePast": "Descargar",
+    "pastAll": "Ver todas las versiones",
+    "pastLoading": "Cargando…",
+    "pastEmpty": "No hay versiones anteriores disponibles.",
+    "pastUnavailable": "Comprueba la conexión y vuelve a abrir el historial.",
+    "language": "Idioma",
+    "auto": "Automático",
+    "help": "Ayuda",
+    "close": "Cerrar",
+    "installApple": "En Safari, toca Compartir → Añadir a pantalla de inicio → Añadir.",
+    "installAndroid": "En Chrome, abre el menú ⋮, elige Instalar o Añadir a la pantalla de inicio y sigue las instrucciones.",
+    "download": "Descargar HTML sin conexión",
+    "browserUpdates": "El navegador busca actualizaciones al abrir la página.",
+    "updates": "Para actualizar la aplicación instalada, pulsa «Buscar e instalar actualizaciones». El cambio se aplicará al volver a abrirla.",
+    "downloadHelp": "Guarda la versión actual como HTML sin conexión. La descarga no actualiza la aplicación instalada. Vuelve a descargar el archivo tras actualizar.",
+    "fixedVersion": "El archivo HTML no se actualiza automáticamente, ni siquiera con conexión. Vuelve a descargarlo para obtener una versión nueva.",
+    "author": "TaiOne suena a Taiwán. Si te gustan estas pequeñas herramientas, espero que también le tomes un poco más de cariño a Taiwán.",
+    "feedback": "Reportar problema / sugerencia / idea",
+    "clear": "Borrar",
+    "checkUpdate": "Buscar e instalar actualizaciones",
+    "checking": "Buscando…",
+    "latest": "Ya tienes la última versión.",
+    "updated": "La actualización se aplicará la próxima vez que abras la aplicación.",
+    "updateFailed": "No se pudo actualizar. Comprueba la conexión y vuelve a intentarlo.",
+    "appTitle": "Comparador de precio unitario",
+    "bestDeal": "Mejor opción",
+    "tieVerdict": "Empate en el mejor",
+    "showPer": "Ver por",
+    "share": "Compartir",
+    "modeVolume": "Volumen",
+    "modeWeight": "Peso",
+    "modeCount": "Unidades",
+    "currency": "Moneda",
+    "preset": "Ejemplo",
+    "presetPlaceholder": "Ejemplos…",
+    "presetDrinks": "Leche (ml / L)",
+    "presetPantry": "Café (g / kg / lb)",
+    "presetTissue": "Papel (hojas × packs)",
+    "addItemCount": "Añadir ({n}/{max})",
+    "saveList": "Guardar",
+    "undo": "Deshacer",
+    "savedTitle": "Comparaciones guardadas",
+    "exportJson": "Exportar JSON",
+    "importJson": "Importar JSON",
+    "localOnly": "Guardado solo en este dispositivo.",
+    "savedEmpty": "Aún no hay comparaciones guardadas.",
+    "savedUntitled": "Comparación",
+    "itemCountWord": "{n} artículos",
+    "loadBtn": "Cargar",
+    "deleteBtn": "Eliminar",
+    "introHelp": "Compara de 2 a 6 productos con unidades distintas y promociones para ver al instante el precio real más bajo.",
+    "howToTitle": "Guía rápida",
+    "tipUnits": "Mezcla unidades libremente (ml con L, g con kg o lb).",
+    "tipPromos": "Incluye packs, 2×1, 3×2, 2.ª al 50%, % de descuento y cupón fijo.",
+    "tipBackup": "Guarda listas en el dispositivo y exporta o importa respaldo JSON. Sin anuncios y sin conexión.",
+    "itemDefault": "Producto {id}",
+    "itemNameLabel": "Nombre del producto {id}",
+    "removeItem": "Quitar producto {id}",
+    "priceLabel": "Precio",
+    "packsLabel": "Packs",
+    "sizeLabel": "Tamaño",
+    "unitLabel": "Unidad",
+    "promoLabel": "Promo",
+    "pctOffInput": "% dto.",
+    "amtOffInput": "− Dto.",
+    "needInput": "Faltan datos",
+    "enterHint": "Introduce precio y tamaño válidos.",
+    "winBadge": "#1 Mejor",
+    "tieBadge": "#1 Empate",
+    "formulaReadout": "Pagas {pay} · Llevas {qty}",
+    "emptyVerdict": "Introduce precios",
+    "emptySub": "Añade precio y tamaño para al menos dos artículos.",
+    "needOneMore": "Rellena otro producto para comparar.",
+    "allSamePrice": "Todos tienen el mismo precio unitario.",
+    "saveVsSecond": "Ahorras {pct}% frente al 2.º",
+    "saveVsHighest": "Ahorras {pct}% frente al más caro",
+    "presetLoadedToast": "Ejemplo cargado",
+    "clearedToast": "Borrado",
+    "undoneToast": "Deshecho",
+    "savedToast": "Guardado",
+    "loadedToast": "Cargado",
+    "deletedToast": "Eliminado",
+    "exportedToast": "Respaldo JSON descargado",
+    "importedToast": "Respaldo importado",
+    "importFailedToast": "JSON inválido",
+    "copiedToast": "Copiado",
+    "copyFailedToast": "No se pudo copiar",
+    "sampleBottle": "Botella",
+    "sampleJug": "Garrafa",
+    "sampleTwin": "Pack doble",
+    "sampleBag": "Bolsa",
+    "sampleFamily": "Familiar",
+    "samplePound": "1 libra",
+    "sampleTissueA": "100 hojas",
+    "sampleTissueB": "120 hojas",
+    "sampleTissueC": "Con cupón",
+    "u_ml": "ml",
+    "u_l": "L",
+    "u_floz": "fl oz",
+    "u_pt": "pt",
+    "u_gal": "gal",
+    "u_g": "g",
+    "u_kg": "kg",
+    "u_mg": "mg",
+    "u_oz": "oz",
+    "u_lb": "lb",
+    "u_jin": "600g",
+    "u_pc": "ud.",
+    "u_pk10": "×10",
+    "u_dz": "docena",
+    "u_pk100": "×100",
+    "d_ml": "ml",
+    "d_100ml": "100 ml",
+    "d_l": "L",
+    "d_floz": "fl oz",
+    "d_g": "g",
+    "d_100g": "100 g",
+    "d_kg": "kg",
+    "d_oz": "oz",
+    "d_lb": "lb",
+    "d_jin": "600 g",
+    "d_pc": "ud.",
+    "d_10pc": "10 uds.",
+    "d_100pc": "100 uds.",
+    "p_none": "Sin promo",
+    "p_b1g1": "2×1",
+    "p_b2g1": "3×2",
+    "p_b3g1": "4×3",
+    "p_second50": "2.ª al 50%",
+    "p_pctOff": "% dto.",
+    "p_amtOff": "− Cupón"
+  },
+  "pt": {
+    "name": "Português",
+    "pastTitle": "Histórico de versões",
+    "pastCurrent": "Versão atual",
+    "pastHint": "Abra uma versão fixa em outra aba com configurações separadas ou baixe o arquivo HTML. A versão atual não muda.",
+    "openPast": "Abrir",
+    "savePast": "Baixar",
+    "pastAll": "Ver todas as versões",
+    "pastLoading": "Carregando…",
+    "pastEmpty": "Não há versões anteriores disponíveis.",
+    "pastUnavailable": "Confira a conexão e abra o histórico novamente.",
+    "language": "Idioma",
+    "auto": "Automático",
+    "help": "Ajuda",
+    "close": "Fechar",
+    "installApple": "No Safari, toque em Compartilhar → Adicionar à Tela de Início → Adicionar.",
+    "installAndroid": "No Chrome, abra o menu ⋮, escolha Instalar ou Adicionar à tela inicial e siga as instruções.",
+    "download": "Baixar HTML para uso offline",
+    "browserUpdates": "O navegador procura atualizações ao abrir a página.",
+    "updates": "Para atualizar o aplicativo instalado, toque em “Verificar e instalar atualizações”. A nova versão será usada na próxima abertura.",
+    "downloadHelp": "Salva a versão atual como HTML offline. O download não atualiza o aplicativo instalado. Baixe o arquivo novamente após atualizar.",
+    "fixedVersion": "O arquivo HTML não se atualiza sozinho, mesmo com internet. Baixe-o novamente para obter uma versão mais recente.",
+    "author": "TaiOne soa como Taiwan. Se você gostar destas pequenas ferramentas, espero que goste um pouquinho mais de Taiwan também.",
+    "feedback": "Relatar problema / sugestão / ideia",
+    "clear": "Limpar",
+    "checkUpdate": "Verificar e instalar atualizações",
+    "checking": "Verificando…",
+    "latest": "Você já tem a versão mais recente.",
+    "updated": "A nova versão será aplicada na próxima vez que abrir o app.",
+    "updateFailed": "Falha ao atualizar. Confira a conexão e tente novamente.",
+    "appTitle": "Comparador de preço unitário",
+    "bestDeal": "Melhor oferta",
+    "tieVerdict": "Empate na melhor",
+    "showPer": "Ver por",
+    "share": "Compartilhar",
+    "modeVolume": "Volume",
+    "modeWeight": "Peso",
+    "modeCount": "Unidades",
+    "currency": "Moeda",
+    "preset": "Exemplo",
+    "presetPlaceholder": "Exemplos…",
+    "presetDrinks": "Leite (ml / L)",
+    "presetPantry": "Café (g / kg / lb)",
+    "presetTissue": "Papel (folhas × pct)",
+    "addItemCount": "Adicionar ({n}/{max})",
+    "saveList": "Salvar",
+    "undo": "Desfazer",
+    "savedTitle": "Comparações salvas",
+    "exportJson": "Exportar JSON",
+    "importJson": "Importar JSON",
+    "localOnly": "Salvo apenas neste dispositivo.",
+    "savedEmpty": "Nenhuma comparação salva.",
+    "savedUntitled": "Comparação",
+    "itemCountWord": "{n} itens",
+    "loadBtn": "Abrir",
+    "deleteBtn": "Excluir",
+    "introHelp": "Compare de 2 a 6 produtos com unidades diferentes e promoções para achar o menor preço real.",
+    "howToTitle": "Guia rápido",
+    "tipUnits": "Misture unidades livremente (ml com L, g com kg ou lb).",
+    "tipPromos": "Calcule pacotes, leve 2 pague 1, 2ª com 50%, % off ou cupom.",
+    "tipBackup": "Salve registros localmente e faça backup em JSON. Sem anúncios e offline.",
+    "itemDefault": "Item {id}",
+    "itemNameLabel": "Nome do item {id}",
+    "removeItem": "Remover item {id}",
+    "priceLabel": "Preço",
+    "packsLabel": "Pacotes",
+    "sizeLabel": "Tamanho",
+    "unitLabel": "Unidade",
+    "promoLabel": "Promo",
+    "pctOffInput": "% desc.",
+    "amtOffInput": "− Desc.",
+    "needInput": "Incompleto",
+    "enterHint": "Informe preço e tamanho válidos.",
+    "winBadge": "#1 Melhor",
+    "tieBadge": "#1 Empate",
+    "formulaReadout": "Paga {pay} · Leva {qty}",
+    "emptyVerdict": "Informe os preços",
+    "emptySub": "Preencha preço e tamanho de pelo menos dois itens.",
+    "needOneMore": "Preencha outro item para comparar.",
+    "allSamePrice": "Todos têm o mesmo preço unitário.",
+    "saveVsSecond": "Economia de {pct}% vs 2º",
+    "saveVsHighest": "Economia de {pct}% vs maior",
+    "presetLoadedToast": "Exemplo carregado",
+    "clearedToast": "Limpo",
+    "undoneToast": "Desfeito",
+    "savedToast": "Salvo",
+    "loadedToast": "Carregado",
+    "deletedToast": "Excluído",
+    "exportedToast": "Backup JSON baixado",
+    "importedToast": "Backup importado",
+    "importFailedToast": "JSON inválido",
+    "copiedToast": "Copiado",
+    "copyFailedToast": "Falha ao copiar",
+    "sampleBottle": "Garrafa",
+    "sampleJug": "Galão",
+    "sampleTwin": "Pack duplo",
+    "sampleBag": "Pacote",
+    "sampleFamily": "Família",
+    "samplePound": "1 libra",
+    "sampleTissueA": "100 folhas",
+    "sampleTissueB": "120 folhas",
+    "sampleTissueC": "Com cupom",
+    "u_ml": "ml",
+    "u_l": "L",
+    "u_floz": "fl oz",
+    "u_pt": "pt",
+    "u_gal": "gal",
+    "u_g": "g",
+    "u_kg": "kg",
+    "u_mg": "mg",
+    "u_oz": "oz",
+    "u_lb": "lb",
+    "u_jin": "600g",
+    "u_pc": "un.",
+    "u_pk10": "×10",
+    "u_dz": "dúzia",
+    "u_pk100": "×100",
+    "d_ml": "ml",
+    "d_100ml": "100 ml",
+    "d_l": "L",
+    "d_floz": "fl oz",
+    "d_g": "g",
+    "d_100g": "100 g",
+    "d_kg": "kg",
+    "d_oz": "oz",
+    "d_lb": "lb",
+    "d_jin": "600 g",
+    "d_pc": "un.",
+    "d_10pc": "10 un.",
+    "d_100pc": "100 un.",
+    "p_none": "Sem promo",
+    "p_b1g1": "Leve 2 pague 1",
+    "p_b2g1": "Leve 3 pague 2",
+    "p_b3g1": "Leve 4 pague 3",
+    "p_second50": "2ª com 50%",
+    "p_pctOff": "% off",
+    "p_amtOff": "− Cupom"
+  },
+  "fr": {
+    "name": "Français",
+    "pastTitle": "Historique des versions",
+    "pastCurrent": "Version actuelle",
+    "pastHint": "Ouvrez une version fixe dans un nouvel onglet avec ses propres réglages ou téléchargez le fichier HTML. La version actuelle reste inchangée.",
+    "openPast": "Ouvrir",
+    "savePast": "Télécharger",
+    "pastAll": "Voir toutes les versions",
+    "pastLoading": "Chargement…",
+    "pastEmpty": "Aucune version antérieure disponible.",
+    "pastUnavailable": "Vérifiez votre connexion et rouvrez l’historique.",
+    "language": "Langue",
+    "auto": "Automatique",
+    "help": "Aide",
+    "close": "Fermer",
+    "installApple": "Dans Safari, touchez Partager → Sur l’écran d’accueil → Ajouter.",
+    "installAndroid": "Dans Chrome, ouvrez le menu ⋮, choisissez Installer ou Ajouter à l’écran d’accueil, puis suivez les instructions.",
+    "download": "Télécharger le fichier HTML hors ligne",
+    "browserUpdates": "Le navigateur recherche les mises à jour à chaque ouverture.",
+    "updates": "Pour mettre à jour l’application installée, choisissez « Rechercher et installer les mises à jour ». La mise à jour prendra effet à la prochaine ouverture.",
+    "downloadHelp": "Enregistre la version actuelle en HTML hors ligne sans mettre à jour l’application installée. Téléchargez à nouveau le fichier après la mise à jour.",
+    "fixedVersion": "Le fichier HTML ne se met jamais à jour automatiquement, même en ligne. Téléchargez-le à nouveau pour obtenir une version plus récente.",
+    "author": "TaiOne se prononce presque comme Taïwan. Si ces petits outils vous plaisent, j’espère qu’ils vous feront aimer Taïwan un peu plus.",
+    "feedback": "Signaler un bug / suggestion / idée",
+    "clear": "Effacer",
+    "checkUpdate": "Rechercher et installer les mises à jour",
+    "checking": "Vérification…",
+    "latest": "La version est à jour.",
+    "updated": "La mise à jour s’appliquera à la prochaine ouverture.",
+    "updateFailed": "Échec de la mise à jour. Vérifiez la connexion et réessayez.",
+    "appTitle": "Comparateur prix unitaire",
+    "bestDeal": "Meilleure offre",
+    "tieVerdict": "Égalité",
+    "showPer": "Afficher par",
+    "share": "Partager",
+    "modeVolume": "Volume",
+    "modeWeight": "Poids",
+    "modeCount": "Unités",
+    "currency": "Devise",
+    "preset": "Exemple",
+    "presetPlaceholder": "Exemples…",
+    "presetDrinks": "Lait (ml / L)",
+    "presetPantry": "Café (g / kg / lb)",
+    "presetTissue": "Mouchoirs (× lots)",
+    "addItemCount": "Ajouter ({n}/{max})",
+    "saveList": "Enregistrer",
+    "undo": "Annuler",
+    "savedTitle": "Comparaisons enregistrées",
+    "exportJson": "Exporter JSON",
+    "importJson": "Importer JSON",
+    "localOnly": "Enregistré sur cet appareil.",
+    "savedEmpty": "Aucune comparaison enregistrée.",
+    "savedUntitled": "Comparaison",
+    "itemCountWord": "{n} articles",
+    "loadBtn": "Ouvrir",
+    "deleteBtn": "Supprimer",
+    "introHelp": "Comparez 2 à 6 produits avec des unités mixtes et promotions pour trouver le vrai meilleur prix.",
+    "howToTitle": "Guide rapide",
+    "tipUnits": "Mélangez les unités librement (ml avec L, g avec kg ou lb).",
+    "tipPromos": "Calcule les lots, 1 acheté 1 offert, 2e à −50 %, % ou coupon.",
+    "tipBackup": "Sauvegardez vos listes en local et exportez en JSON. Sans pub, hors ligne.",
+    "itemDefault": "Article {id}",
+    "itemNameLabel": "Nom article {id}",
+    "removeItem": "Retirer {id}",
+    "priceLabel": "Prix",
+    "packsLabel": "Lots",
+    "sizeLabel": "Format",
+    "unitLabel": "Unité",
+    "promoLabel": "Promo",
+    "pctOffInput": "% rem.",
+    "amtOffInput": "− Rem.",
+    "needInput": "À remplir",
+    "enterHint": "Saisissez un prix et une quantité valides.",
+    "winBadge": "#1 Top",
+    "tieBadge": "#1 Ex æquo",
+    "formulaReadout": "Payé {pay} · Reçu {qty}",
+    "emptyVerdict": "Saisissez des prix",
+    "emptySub": "Ajoutez au moins deux produits.",
+    "needOneMore": "Ajoutez un second produit.",
+    "allSamePrice": "Prix unitaires identiques.",
+    "saveVsSecond": "−{pct}% vs 2e",
+    "saveVsHighest": "−{pct}% vs plus cher",
+    "presetLoadedToast": "Exemple chargé",
+    "clearedToast": "Effacé",
+    "undoneToast": "Annulé",
+    "savedToast": "Enregistré",
+    "loadedToast": "Chargé",
+    "deletedToast": "Supprimé",
+    "exportedToast": "Sauvegarde JSON téléchargée",
+    "importedToast": "Sauvegarde importée",
+    "importFailedToast": "JSON invalide",
+    "copiedToast": "Copié",
+    "copyFailedToast": "Échec copie",
+    "sampleBottle": "Bouteille",
+    "sampleJug": "Bidon",
+    "sampleTwin": "Lot de 2",
+    "sampleBag": "Sachet",
+    "sampleFamily": "Format familial",
+    "samplePound": "1 livre",
+    "sampleTissueA": "100 feuilles",
+    "sampleTissueB": "120 feuilles",
+    "sampleTissueC": "Avec coupon",
+    "u_ml": "ml",
+    "u_l": "L",
+    "u_floz": "fl oz",
+    "u_pt": "pt",
+    "u_gal": "gal",
+    "u_g": "g",
+    "u_kg": "kg",
+    "u_mg": "mg",
+    "u_oz": "oz",
+    "u_lb": "lb",
+    "u_jin": "600g",
+    "u_pc": "u.",
+    "u_pk10": "×10",
+    "u_dz": "douz.",
+    "u_pk100": "×100",
+    "d_ml": "ml",
+    "d_100ml": "100 ml",
+    "d_l": "L",
+    "d_floz": "fl oz",
+    "d_g": "g",
+    "d_100g": "100 g",
+    "d_kg": "kg",
+    "d_oz": "oz",
+    "d_lb": "lb",
+    "d_jin": "600 g",
+    "d_pc": "u.",
+    "d_10pc": "10 u.",
+    "d_100pc": "100 u.",
+    "p_none": "Sans promo",
+    "p_b1g1": "1+1 offert",
+    "p_b2g1": "2+1 offert",
+    "p_b3g1": "3+1 offert",
+    "p_second50": "2e à −50%",
+    "p_pctOff": "% remise",
+    "p_amtOff": "− Coupon"
+  },
+  "de": {
+    "name": "Deutsch",
+    "pastTitle": "Versionsverlauf",
+    "pastCurrent": "Aktuelle Version",
+    "pastHint": "Öffne eine feste Version mit eigenen Einstellungen in einem neuen Tab oder lade die HTML-Datei herunter. Die aktuelle Version bleibt unverändert.",
+    "openPast": "Öffnen",
+    "savePast": "Herunterladen",
+    "pastAll": "Alle Versionen anzeigen",
+    "pastLoading": "Wird geladen…",
+    "pastEmpty": "Keine älteren Versionen verfügbar.",
+    "pastUnavailable": "Prüfe die Internetverbindung und öffne den Versionsverlauf erneut.",
+    "language": "Sprache",
+    "auto": "Automatisch",
+    "help": "Hilfe",
+    "close": "Schließen",
+    "installApple": "In Safari auf Teilen → Zum Home-Bildschirm → Hinzufügen tippen.",
+    "installAndroid": "Öffne in Chrome das Menü ⋮, wähle „Installieren“ oder „Zum Startbildschirm hinzufügen“ und folge den Anweisungen.",
+    "download": "HTML für die Offline-Nutzung laden",
+    "browserUpdates": "Der Browser sucht bei jedem Öffnen nach Updates.",
+    "updates": "Zum Aktualisieren der installierten App „Updates suchen und installieren“ wählen. Die neue Version wird beim nächsten Öffnen aktiv.",
+    "downloadHelp": "Speichert die aktuelle Version als Offline-HTML. Die installierte App bleibt unverändert. Nach einem Update die Datei erneut herunterladen.",
+    "fixedVersion": "Die HTML-Datei wird auch mit Internetverbindung nicht automatisch aktualisiert. Lade sie für eine neuere Version erneut herunter.",
+    "author": "TaiOne klingt wie Taiwan. Wenn dir diese kleinen Helfer gefallen, hoffe ich, dass dir auch Taiwan ein wenig mehr ans Herz wächst.",
+    "feedback": "Problem melden / Vorschlag / Wunsch",
+    "clear": "Löschen",
+    "checkUpdate": "Updates suchen und installieren",
+    "checking": "Suche läuft…",
+    "latest": "Die Version ist aktuell.",
+    "updated": "Das Update wird beim nächsten Öffnen wirksam.",
+    "updateFailed": "Update fehlgeschlagen. Prüfe die Verbindung und versuche es erneut.",
+    "appTitle": "Grundpreis-Vergleich",
+    "bestDeal": "Bester Preis",
+    "tieVerdict": "Gleichstand",
+    "showPer": "Anzeigen pro",
+    "share": "Teilen",
+    "modeVolume": "Volumen",
+    "modeWeight": "Gewicht",
+    "modeCount": "Stück",
+    "currency": "Währung",
+    "preset": "Beispiel",
+    "presetPlaceholder": "Beispiele…",
+    "presetDrinks": "Milch (ml / L)",
+    "presetPantry": "Kaffee (g / kg / lb)",
+    "presetTissue": "Tücher (× Pack)",
+    "addItemCount": "Hinzufügen ({n}/{max})",
+    "saveList": "Speichern",
+    "undo": "Rückgängig",
+    "savedTitle": "Gespeicherte Vergleiche",
+    "exportJson": "JSON-Export",
+    "importJson": "JSON-Import",
+    "localOnly": "Nur auf diesem Gerät gespeichert.",
+    "savedEmpty": "Noch keine Einträge.",
+    "savedUntitled": "Vergleich",
+    "itemCountWord": "{n} Artikel",
+    "loadBtn": "Laden",
+    "deleteBtn": "Löschen",
+    "introHelp": "Vergleiche 2–6 Produkte mit verschiedenen Einheiten und Aktionen für den echten Grundpreis.",
+    "howToTitle": "Kurzanleitung",
+    "tipUnits": "Mische Einheiten frei (ml mit L, g mit kg oder lb).",
+    "tipPromos": "Berücksichtigt Packungen, 1+1, 2. zum halben Preis, %-Rabatt und Gutscheine.",
+    "tipBackup": "Lokal speichern und jederzeit als JSON sichern. Werbefrei und offline.",
+    "itemDefault": "Artikel {id}",
+    "itemNameLabel": "Name Artikel {id}",
+    "removeItem": "Artikel {id} entfernen",
+    "priceLabel": "Preis",
+    "packsLabel": "Packungen",
+    "sizeLabel": "Größe",
+    "unitLabel": "Einheit",
+    "promoLabel": "Aktion",
+    "pctOffInput": "% Rabatt",
+    "amtOffInput": "− Rabatt",
+    "needInput": "Eingabe fehlt",
+    "enterHint": "Gültigen Preis und Menge eingeben.",
+    "winBadge": "#1 Top",
+    "tieBadge": "#1 Gleich",
+    "formulaReadout": "Zahlung {pay} · Menge {qty}",
+    "emptyVerdict": "Preise eingeben",
+    "emptySub": "Mindestens zwei Artikel ausfüllen.",
+    "needOneMore": "Weiteren Artikel eingeben.",
+    "allSamePrice": "Alle Grundpreise sind gleich.",
+    "saveVsSecond": "{pct}% günstiger als Nr. 2",
+    "saveVsHighest": "{pct}% günstiger als max.",
+    "presetLoadedToast": "Beispiel geladen",
+    "clearedToast": "Geleert",
+    "undoneToast": "Rückgängig",
+    "savedToast": "Gespeichert",
+    "loadedToast": "Geladen",
+    "deletedToast": "Gelöscht",
+    "exportedToast": "JSON gespeichert",
+    "importedToast": "JSON importiert",
+    "importFailedToast": "Ungültiges JSON",
+    "copiedToast": "Kopiert",
+    "copyFailedToast": "Kopieren fehlgeschlagen",
+    "sampleBottle": "Flasche",
+    "sampleJug": "Großpackung",
+    "sampleTwin": "Doppelpack",
+    "sampleBag": "Beutel",
+    "sampleFamily": "Vorteilspack",
+    "samplePound": "1 Pfund",
+    "sampleTissueA": "100 Blatt",
+    "sampleTissueB": "120 Blatt",
+    "sampleTissueC": "Mit Coupon",
+    "u_ml": "ml",
+    "u_l": "L",
+    "u_floz": "fl oz",
+    "u_pt": "pt",
+    "u_gal": "gal",
+    "u_g": "g",
+    "u_kg": "kg",
+    "u_mg": "mg",
+    "u_oz": "oz",
+    "u_lb": "lb",
+    "u_jin": "600g",
+    "u_pc": "Stk.",
+    "u_pk10": "×10",
+    "u_dz": "Dutzend",
+    "u_pk100": "×100",
+    "d_ml": "ml",
+    "d_100ml": "100 ml",
+    "d_l": "L",
+    "d_floz": "fl oz",
+    "d_g": "g",
+    "d_100g": "100 g",
+    "d_kg": "kg",
+    "d_oz": "oz",
+    "d_lb": "lb",
+    "d_jin": "600 g",
+    "d_pc": "Stk.",
+    "d_10pc": "10 Stk.",
+    "d_100pc": "100 Stk.",
+    "p_none": "Kein Rabatt",
+    "p_b1g1": "2 für 1",
+    "p_b2g1": "3 für 2",
+    "p_b3g1": "4 für 3",
+    "p_second50": "2. −50%",
+    "p_pctOff": "% Rabatt",
+    "p_amtOff": "− Coupon"
+  },
+  "it": {
+    "name": "Italiano",
+    "pastTitle": "Cronologia versioni",
+    "pastCurrent": "Versione attuale",
+    "pastHint": "Apri una versione fissa in una nuova scheda con impostazioni separate o scarica il file HTML. La versione attuale non cambia.",
+    "openPast": "Apri",
+    "savePast": "Scarica",
+    "pastAll": "Mostra tutte le versioni",
+    "pastLoading": "Caricamento…",
+    "pastEmpty": "Nessuna versione precedente disponibile.",
+    "pastUnavailable": "Controlla la connessione e riapri la cronologia.",
+    "language": "Lingua",
+    "auto": "Automatica",
+    "help": "Guida",
+    "close": "Chiudi",
+    "installApple": "In Safari tocca Condividi → Aggiungi alla schermata Home → Aggiungi.",
+    "installAndroid": "In Chrome, apri il menu ⋮, scegli Installa o Aggiungi a schermata Home e segui le istruzioni.",
+    "download": "Scarica HTML per l’uso offline",
+    "browserUpdates": "Il browser cerca aggiornamenti a ogni apertura.",
+    "updates": "Per aggiornare l’app installata, seleziona «Cerca e installa aggiornamenti». La nuova versione sarà attiva alla prossima apertura.",
+    "downloadHelp": "Salva la versione attuale come HTML offline senza aggiornare l’app installata. Scarica di nuovo il file dopo l’aggiornamento.",
+    "fixedVersion": "Il file HTML non si aggiorna da solo, nemmeno online. Scaricalo di nuovo per ottenere una versione più recente.",
+    "author": "TaiOne suona come Taiwan. Se questi piccoli strumenti ti piacciono, spero che ti facciano amare un po’ di più anche Taiwan.",
+    "feedback": "Segnala problema / suggerimento / idea",
+    "clear": "Azzera",
+    "checkUpdate": "Cerca e installa aggiornamenti",
+    "checking": "Verifica in corso…",
+    "latest": "Hai già la versione più recente.",
+    "updated": "L’aggiornamento sarà applicato alla prossima apertura.",
+    "updateFailed": "Aggiornamento non riuscito. Verifica la connessione e riprova.",
+    "appTitle": "Confronto prezzo unitario",
+    "bestDeal": "Migliore offerta",
+    "tieVerdict": "Pari merito",
+    "showPer": "Mostra per",
+    "share": "Condividi",
+    "modeVolume": "Volume",
+    "modeWeight": "Peso",
+    "modeCount": "Pezzi",
+    "currency": "Valuta",
+    "preset": "Esempio",
+    "presetPlaceholder": "Esempi…",
+    "presetDrinks": "Latte (ml / L)",
+    "presetPantry": "Caffè (g / kg)",
+    "presetTissue": "Fazzoletti (× conf.)",
+    "addItemCount": "Aggiungi ({n}/{max})",
+    "saveList": "Salva",
+    "undo": "Annulla",
+    "savedTitle": "Confronti salvati",
+    "exportJson": "Esporta JSON",
+    "importJson": "Importa JSON",
+    "localOnly": "Salvato solo sul dispositivo.",
+    "savedEmpty": "Nessun confronto salvato.",
+    "savedUntitled": "Confronto",
+    "itemCountWord": "{n} articoli",
+    "loadBtn": "Apri",
+    "deleteBtn": "Elimina",
+    "introHelp": "Confronta da 2 a 6 prodotti con unità diverse e promo per trovare il prezzo unitario più basso.",
+    "howToTitle": "Guida rapida",
+    "tipUnits": "Mescola liberamente ml/L, g/kg o lb.",
+    "tipPromos": "Calcola confezioni, 2×1, 3×2, 2° al 50%, % o buono sconto.",
+    "tipBackup": "Salva sul dispositivo ed esporta JSON. Senza pubblicità e offline.",
+    "itemDefault": "Prodotto {id}",
+    "itemNameLabel": "Nome {id}",
+    "removeItem": "Rimuovi {id}",
+    "priceLabel": "Prezzo",
+    "packsLabel": "Conf.",
+    "sizeLabel": "Formato",
+    "unitLabel": "Unità",
+    "promoLabel": "Promo",
+    "pctOffInput": "% sconto",
+    "amtOffInput": "− Sconto",
+    "needInput": "Incompleto",
+    "enterHint": "Inserisci prezzo e formato validi.",
+    "winBadge": "#1 Top",
+    "tieBadge": "#1 Pari",
+    "formulaReadout": "Paghi {pay} · Ottieni {qty}",
+    "emptyVerdict": "Inserisci i prezzi",
+    "emptySub": "Compila almeno due prodotti.",
+    "needOneMore": "Aggiungi un secondo articolo.",
+    "allSamePrice": "Prezzi unitari uguali.",
+    "saveVsSecond": "−{pct}% sul 2°",
+    "saveVsHighest": "−{pct}% sul più caro",
+    "presetLoadedToast": "Esempio caricato",
+    "clearedToast": "Azzerato",
+    "undoneToast": "Ripristinato",
+    "savedToast": "Salvato",
+    "loadedToast": "Caricato",
+    "deletedToast": "Eliminato",
+    "exportedToast": "JSON scaricato",
+    "importedToast": "Backup importato",
+    "importFailedToast": "JSON non valido",
+    "copiedToast": "Copiato",
+    "copyFailedToast": "Impossibile copiare",
+    "sampleBottle": "Bottiglia",
+    "sampleJug": "Tanica",
+    "sampleTwin": "Bipack",
+    "sampleBag": "Sacchetto",
+    "sampleFamily": "Formato famiglia",
+    "samplePound": "1 libbra",
+    "sampleTissueA": "100 veli",
+    "sampleTissueB": "120 veli",
+    "sampleTissueC": "Con buono",
+    "u_ml": "ml",
+    "u_l": "L",
+    "u_floz": "fl oz",
+    "u_pt": "pt",
+    "u_gal": "gal",
+    "u_g": "g",
+    "u_kg": "kg",
+    "u_mg": "mg",
+    "u_oz": "oz",
+    "u_lb": "lb",
+    "u_jin": "600g",
+    "u_pc": "pz",
+    "u_pk10": "×10",
+    "u_dz": "dozz.",
+    "u_pk100": "×100",
+    "d_ml": "ml",
+    "d_100ml": "100 ml",
+    "d_l": "L",
+    "d_floz": "fl oz",
+    "d_g": "g",
+    "d_100g": "100 g",
+    "d_kg": "kg",
+    "d_oz": "oz",
+    "d_lb": "lb",
+    "d_jin": "600 g",
+    "d_pc": "pz",
+    "d_10pc": "10 pz",
+    "d_100pc": "100 pz",
+    "p_none": "Nessuna promo",
+    "p_b1g1": "2×1",
+    "p_b2g1": "3×2",
+    "p_b3g1": "4×3",
+    "p_second50": "2° −50%",
+    "p_pctOff": "% sconto",
+    "p_amtOff": "− Buono"
+  },
+  "ru": {
+    "name": "Русский",
+    "pastTitle": "История версий",
+    "pastCurrent": "Текущая версия",
+    "pastHint": "Откройте версию без автообновлений в новой вкладке с отдельными настройками или скачайте HTML-файл. Текущая версия не изменится.",
+    "openPast": "Открыть",
+    "savePast": "Скачать",
+    "pastAll": "Все версии",
+    "pastLoading": "Загрузка…",
+    "pastEmpty": "Нет доступных предыдущих версий.",
+    "pastUnavailable": "Проверьте подключение и снова откройте историю версий.",
+    "language": "Язык",
+    "auto": "Автоматически",
+    "help": "Справка",
+    "close": "Закрыть",
+    "installApple": "В Safari нажмите «Поделиться» → «На экран Домой» → «Добавить».",
+    "installAndroid": "В Chrome откройте меню ⋮, выберите «Установить» или «Добавить на главный экран» и следуйте инструкциям.",
+    "download": "Скачать HTML для работы офлайн",
+    "browserUpdates": "При каждом открытии браузер проверяет обновления.",
+    "updates": "Чтобы обновить установленное приложение, нажмите «Проверить и установить обновления». Новая версия откроется при следующем запуске.",
+    "downloadHelp": "Сохраните текущую версию в автономный HTML-файл. Скачивание не обновляет установленное приложение. После обновления скачайте файл снова.",
+    "fixedVersion": "HTML-файл не обновляется автоматически даже при подключении к интернету. Чтобы получить новую версию, скачайте файл ещё раз.",
+    "author": "TaiOne созвучно слову «Тайвань». Надеюсь, если вам понравятся эти маленькие инструменты, Тайвань тоже станет вам чуточку ближе.",
+    "feedback": "Сообщить о проблеме / идея / пожелание",
+    "clear": "Сброс",
+    "checkUpdate": "Проверить и установить обновления",
+    "checking": "Проверка…",
+    "latest": "У вас последняя версия.",
+    "updated": "Новая версия будет доступна при следующем запуске.",
+    "updateFailed": "Не удалось обновить. Проверьте подключение и повторите попытку.",
+    "appTitle": "Сравнение цены за единицу",
+    "bestDeal": "Лучшая цена",
+    "tieVerdict": "Ничья за 1-е место",
+    "showPer": "За",
+    "share": "Поделиться",
+    "modeVolume": "Объём",
+    "modeWeight": "Вес",
+    "modeCount": "Штуки",
+    "currency": "Валюта",
+    "preset": "Пример",
+    "presetPlaceholder": "Примеры…",
+    "presetDrinks": "Молоко (мл / л)",
+    "presetPantry": "Кофе (г / кг)",
+    "presetTissue": "Салфетки (× уп.)",
+    "addItemCount": "Добавить ({n}/{max})",
+    "saveList": "Сохранить",
+    "undo": "Отменить",
+    "savedTitle": "Сохранённые сравнения",
+    "exportJson": "Экспорт JSON",
+    "importJson": "Импорт JSON",
+    "localOnly": "Хранится только на устройстве.",
+    "savedEmpty": "Пока нет записей.",
+    "savedUntitled": "Сравнение",
+    "itemCountWord": "{n} шт.",
+    "loadBtn": "Открыть",
+    "deleteBtn": "Удалить",
+    "introHelp": "Сравнивайте от 2 до 6 товаров с разными единицами и акциями, чтобы сразу видеть выгодный вариант.",
+    "howToTitle": "Краткая справка",
+    "tipUnits": "Смешивайте мл и л, г и кг, фунты свободно.",
+    "tipPromos": "Учитываются наборы, 1+1, 2+1, 2-й за 50%, % и купоны.",
+    "tipBackup": "Сохраняйте списки и делайте JSON-резерв. Без рекламы и офлайн.",
+    "itemDefault": "Товар {id}",
+    "itemNameLabel": "Название {id}",
+    "removeItem": "Удалить {id}",
+    "priceLabel": "Цена",
+    "packsLabel": "Упаковок",
+    "sizeLabel": "Размер",
+    "unitLabel": "Ед.",
+    "promoLabel": "Акция",
+    "pctOffInput": "% скидка",
+    "amtOffInput": "− Скидка",
+    "needInput": "Введите данные",
+    "enterHint": "Укажите цену и объём/вес.",
+    "winBadge": "#1 Выгодно",
+    "tieBadge": "#1 Ничья",
+    "formulaReadout": "Оплата {pay} · Итого {qty}",
+    "emptyVerdict": "Введите цены",
+    "emptySub": "Заполните минимум два товара.",
+    "needOneMore": "Добавьте второй товар.",
+    "allSamePrice": "Цены за единицу равны.",
+    "saveVsSecond": "−{pct}% к 2-му",
+    "saveVsHighest": "−{pct}% к макс.",
+    "presetLoadedToast": "Пример загружен",
+    "clearedToast": "Очищено",
+    "undoneToast": "Отменено",
+    "savedToast": "Сохранено",
+    "loadedToast": "Загружено",
+    "deletedToast": "Удалено",
+    "exportedToast": "JSON скачан",
+    "importedToast": "Резерв загружен",
+    "importFailedToast": "Неверный JSON",
+    "copiedToast": "Скопировано",
+    "copyFailedToast": "Ошибка копирования",
+    "sampleBottle": "Бутылка",
+    "sampleJug": "Канистра",
+    "sampleTwin": "Пара",
+    "sampleBag": "Пакет",
+    "sampleFamily": "Семейная",
+    "samplePound": "1 фунт",
+    "sampleTissueA": "100 листов",
+    "sampleTissueB": "120 листов",
+    "sampleTissueC": "С купоном",
+    "u_ml": "мл",
+    "u_l": "л",
+    "u_floz": "fl oz",
+    "u_pt": "pt",
+    "u_gal": "gal",
+    "u_g": "г",
+    "u_kg": "кг",
+    "u_mg": "мг",
+    "u_oz": "oz",
+    "u_lb": "lb",
+    "u_jin": "600г",
+    "u_pc": "шт",
+    "u_pk10": "×10",
+    "u_dz": "дюжина",
+    "u_pk100": "×100",
+    "d_ml": "мл",
+    "d_100ml": "100 мл",
+    "d_l": "л",
+    "d_floz": "fl oz",
+    "d_g": "г",
+    "d_100g": "100 г",
+    "d_kg": "кг",
+    "d_oz": "oz",
+    "d_lb": "lb",
+    "d_jin": "600 г",
+    "d_pc": "шт",
+    "d_10pc": "10 шт",
+    "d_100pc": "100 шт",
+    "p_none": "Без акции",
+    "p_b1g1": "1+1",
+    "p_b2g1": "2+1",
+    "p_b3g1": "3+1",
+    "p_second50": "2-й −50%",
+    "p_pctOff": "% скидка",
+    "p_amtOff": "− Купон"
+  },
+  "tr": {
+    "name": "Türkçe",
+    "pastTitle": "Sürüm geçmişi",
+    "pastCurrent": "Geçerli sürüm",
+    "pastHint": "Ayarları ayrı tutulan sabit bir sürümü yeni sekmede açın veya HTML dosyasını indirin. Geçerli sürüm değişmez.",
+    "openPast": "Aç",
+    "savePast": "İndir",
+    "pastAll": "Tüm sürümleri göster",
+    "pastLoading": "Yükleniyor…",
+    "pastEmpty": "Önceki sürüm yok.",
+    "pastUnavailable": "Bağlantıyı kontrol edip sürüm geçmişini yeniden açın.",
+    "language": "Dil",
+    "auto": "Otomatik",
+    "help": "Yardım",
+    "close": "Kapat",
+    "installApple": "Safari’de Paylaş → Ana Ekrana Ekle → Ekle seçeneklerine dokunun.",
+    "installAndroid": "Chrome’da ⋮ menüsünü açın, Yükle veya Ana ekrana ekle seçeneğine dokunun ve talimatları izleyin.",
+    "download": "Çevrimdışı HTML dosyasını indir",
+    "browserUpdates": "Tarayıcı her açılışta güncellemeleri denetler.",
+    "updates": "Yüklü uygulamayı güncellemek için “Güncellemeleri denetle ve yükle” seçeneğine dokunun. Yeni sürüm bir sonraki açılışta etkinleşir.",
+    "downloadHelp": "Geçerli sürümü çevrimdışı HTML olarak kaydeder. Yüklü uygulama güncellenmez. Güncellemeden sonra dosyayı yeniden indirin.",
+    "fixedVersion": "HTML dosyası internete bağlıyken bile otomatik olarak güncellenmez. Yeni sürüm için dosyayı yeniden indirin.",
+    "author": "TaiOne, Tayvan gibi okunuyor. Umarım bu küçük araçları beğenir ve Tayvan’ı da biraz daha seversiniz.",
+    "feedback": "Sorun bildir / öneri / yeni uygulama isteği",
+    "clear": "Sıfırla",
+    "checkUpdate": "Güncellemeleri denetle ve yükle",
+    "checking": "Kontrol ediliyor…",
+    "latest": "Sürüm güncel.",
+    "updated": "Güncelleme bir sonraki açılışta uygulanacak.",
+    "updateFailed": "Güncelleme başarısız. Bağlantıyı kontrol edip tekrar deneyin.",
+    "appTitle": "Birim fiyat karşılaştırıcı",
+    "bestDeal": "En avantajlı",
+    "tieVerdict": "Berabere en iyi",
+    "showPer": "Baz birim",
+    "share": "Paylaş",
+    "modeVolume": "Hacim",
+    "modeWeight": "Ağırlık",
+    "modeCount": "Adet",
+    "currency": "Para",
+    "preset": "Örnek",
+    "presetPlaceholder": "Örnekler…",
+    "presetDrinks": "Süt (ml / L)",
+    "presetPantry": "Kahve (g / kg)",
+    "presetTissue": "Mendil (× paket)",
+    "addItemCount": "Ekle ({n}/{max})",
+    "saveList": "Kaydet",
+    "undo": "Geri al",
+    "savedTitle": "Kayıtlı karşılaştırmalar",
+    "exportJson": "JSON Dışa Aktar",
+    "importJson": "JSON İçe Aktar",
+    "localOnly": "Yalnızca bu cihazda saklanır.",
+    "savedEmpty": "Henüz kayıt yok.",
+    "savedUntitled": "Karşılaştırma",
+    "itemCountWord": "{n} ürün",
+    "loadBtn": "Yükle",
+    "deleteBtn": "Sil",
+    "introHelp": "Farklı birimler ve kampanyalarla 2–6 ürünü karşılaştırıp en uygun birim fiyatı bulun.",
+    "howToTitle": "Hızlı kılavuz",
+    "tipUnits": "ml/L, g/kg veya lb birimlerini karışık kullanabilirsiniz.",
+    "tipPromos": "Paket sayısı, 1 alana 1 bedava, 2.’ye %50, % ve kupon indirimi hesaplanır.",
+    "tipBackup": "Kayıtları yerelde tutup JSON yedeği alabilirsiniz. Reklamsız ve çevrimdışı.",
+    "itemDefault": "Ürün {id}",
+    "itemNameLabel": "{id} adı",
+    "removeItem": "{id} kaldır",
+    "priceLabel": "Fiyat",
+    "packsLabel": "Paket",
+    "sizeLabel": "Boyut",
+    "unitLabel": "Birim",
+    "promoLabel": "Kampanya",
+    "pctOffInput": "% ind.",
+    "amtOffInput": "− İnd.",
+    "needInput": "Eksik veri",
+    "enterHint": "Geçerli fiyat ve boyut girin.",
+    "winBadge": "#1 En iyi",
+    "tieBadge": "#1 Eşit",
+    "formulaReadout": "Ödeme {pay} · Miktar {qty}",
+    "emptyVerdict": "Fiyat girin",
+    "emptySub": "En az iki ürün bilgisi girin.",
+    "needOneMore": "Bir ürün daha girin.",
+    "allSamePrice": "Tüm birim fiyatlar eşit.",
+    "saveVsSecond": "2.’ye göre %{pct} ucuz",
+    "saveVsHighest": "En pahalıya göre %{pct} ucuz",
+    "presetLoadedToast": "Örnek yüklendi",
+    "clearedToast": "Temizlendi",
+    "undoneToast": "Geri alındı",
+    "savedToast": "Kaydedildi",
+    "loadedToast": "Yüklendi",
+    "deletedToast": "Silindi",
+    "exportedToast": "JSON indirildi",
+    "importedToast": "Yedek alındı",
+    "importFailedToast": "Geçersiz JSON",
+    "copiedToast": "Kopyalandı",
+    "copyFailedToast": "Kopyalanamadı",
+    "sampleBottle": "Şişe",
+    "sampleJug": "Büyük boy",
+    "sampleTwin": "İkili paket",
+    "sampleBag": "Standart",
+    "sampleFamily": "Aile boyu",
+    "samplePound": "1 lb paket",
+    "sampleTissueA": "100 yaprak",
+    "sampleTissueB": "120 yaprak",
+    "sampleTissueC": "Kuponlu",
+    "u_ml": "ml",
+    "u_l": "L",
+    "u_floz": "fl oz",
+    "u_pt": "pt",
+    "u_gal": "gal",
+    "u_g": "g",
+    "u_kg": "kg",
+    "u_mg": "mg",
+    "u_oz": "oz",
+    "u_lb": "lb",
+    "u_jin": "600g",
+    "u_pc": "ad.",
+    "u_pk10": "×10",
+    "u_dz": "düzine",
+    "u_pk100": "×100",
+    "d_ml": "ml",
+    "d_100ml": "100 ml",
+    "d_l": "L",
+    "d_floz": "fl oz",
+    "d_g": "g",
+    "d_100g": "100 g",
+    "d_kg": "kg",
+    "d_oz": "oz",
+    "d_lb": "lb",
+    "d_jin": "600 g",
+    "d_pc": "ad.",
+    "d_10pc": "10 ad.",
+    "d_100pc": "100 ad.",
+    "p_none": "Kampanya yok",
+    "p_b1g1": "1+1",
+    "p_b2g1": "2+1",
+    "p_b3g1": "3+1",
+    "p_second50": "2.’ye %50",
+    "p_pctOff": "% indirim",
+    "p_amtOff": "− Kupon"
+  },
+  "ar": {
+    "name": "العربية",
+    "pastTitle": "سجل الإصدارات",
+    "pastCurrent": "الإصدار الحالي",
+    "pastHint": "افتح إصدارًا ثابتًا بإعدادات مستقلة في علامة تبويب جديدة أو نزّل ملف HTML. لن يتغير الإصدار الحالي.",
+    "openPast": "فتح",
+    "savePast": "تنزيل",
+    "pastAll": "عرض كل الإصدارات",
+    "pastLoading": "جارٍ التحميل…",
+    "pastEmpty": "لا توجد إصدارات سابقة متاحة.",
+    "pastUnavailable": "تحقق من الاتصال بالإنترنت وافتح سجل الإصدارات مجددًا.",
+    "language": "اللغة",
+    "auto": "تلقائي",
+    "help": "المساعدة",
+    "close": "إغلاق",
+    "installApple": "في Safari اختر مشاركة ← إضافة إلى الشاشة الرئيسية ← إضافة.",
+    "installAndroid": "في Chrome، افتح قائمة ⋮ واختر «تثبيت» أو «إضافة إلى الشاشة الرئيسية»، ثم اتبع التعليمات.",
+    "download": "تنزيل ملف HTML للعمل دون اتصال",
+    "browserUpdates": "يتحقق المتصفح من التحديثات عند كل فتح.",
+    "updates": "لتحديث التطبيق المثبّت، اختر «التحقق من التحديثات وتثبيتها». يسري التحديث عند فتح التطبيق مجددًا.",
+    "downloadHelp": "احفظ الإصدار الحالي كملف HTML للاستخدام دون اتصال. لا يؤدي التنزيل إلى تحديث التطبيق المثبّت. نزّل الملف مجددًا بعد التحديث.",
+    "fixedVersion": "لا يتحدّث ملف HTML تلقائيًا حتى عند الاتصال بالإنترنت. نزّله مرة أخرى للحصول على إصدار أحدث.",
+    "author": "يُشبه نطق TaiOne اسم تايوان. إذا أعجبتك هذه الأدوات الصغيرة، فأتمنى أن تحبّ تايوان أكثر قليلًا أيضًا.",
+    "feedback": "الإبلاغ عن مشكلة / اقتراح / أمنية",
+    "clear": "مسح",
+    "checkUpdate": "التحقق من التحديثات وتثبيتها",
+    "checking": "جارٍ التحقّق…",
+    "latest": "لديك أحدث إصدار.",
+    "updated": "سيُطبَّق التحديث عند فتح التطبيق في المرة القادمة.",
+    "updateFailed": "تعذّر التحديث. تحقّق من الاتصال وحاول مجددًا.",
+    "appTitle": "مقارن سعر الوحدة",
+    "bestDeal": "أفضل عرض",
+    "tieVerdict": "تعادل في الأفضل",
+    "showPer": "عرض لكل",
+    "share": "مشاركة",
+    "modeVolume": "الحجم",
+    "modeWeight": "الوزن",
+    "modeCount": "العدد",
+    "currency": "العملة",
+    "preset": "مثال",
+    "presetPlaceholder": "أمثلة…",
+    "presetDrinks": "حليب (ml / L)",
+    "presetPantry": "قهوة (g / kg)",
+    "presetTissue": "مناديل (× عبوة)",
+    "addItemCount": "إضافة ({n}/{max})",
+    "saveList": "حفظ",
+    "undo": "تراجع",
+    "savedTitle": "المقارنات المحفوظة",
+    "exportJson": "تصدير JSON",
+    "importJson": "استيراد JSON",
+    "localOnly": "يُحفظ على هذا الجهاز فقط.",
+    "savedEmpty": "لا توجد مقارنات محفوظة.",
+    "savedUntitled": "مقارنة",
+    "itemCountWord": "{n} عناصر",
+    "loadBtn": "فتح",
+    "deleteBtn": "حذف",
+    "introHelp": "قارن من 2 إلى 6 منتجات بوحدات مختلفة وعروض ترويجية لاكتشاف أقل سعر وحدة حقيقي فورًا.",
+    "howToTitle": "دليل سريع",
+    "tipUnits": "اخلط الوحدات بحرية مثل مل مع لتر أو غرام مع كجم.",
+    "tipPromos": "احسب العبوات وعرض 1+1 والثاني بنصف السعر والخصم المئوي والقسيمة.",
+    "tipBackup": "احفظ المقارنات محليًا وصدّر نسخة JSON. بلا إعلانات ويعمل دون اتصال.",
+    "itemDefault": "منتج {id}",
+    "itemNameLabel": "اسم المنتج {id}",
+    "removeItem": "حذف {id}",
+    "priceLabel": "السعر",
+    "packsLabel": "العبوات",
+    "sizeLabel": "الحجم",
+    "unitLabel": "الوحدة",
+    "promoLabel": "العرض",
+    "pctOffInput": "خصم %",
+    "amtOffInput": "− خصم",
+    "needInput": "بيانات ناقصة",
+    "enterHint": "أدخل سعرًا وحجمًا صحيحين.",
+    "winBadge": "#1 الأفضل",
+    "tieBadge": "#1 تعادل",
+    "formulaReadout": "تدفع {pay} · تحصل {qty}",
+    "emptyVerdict": "أدخل الأسعار للمقارنة",
+    "emptySub": "املأ منتجين على الأقل.",
+    "needOneMore": "أضف منتجًا ثانيًا للمقارنة.",
+    "allSamePrice": "سعر الوحدة متساوٍ للجميع.",
+    "saveVsSecond": "وفر {pct}% عن الثاني",
+    "saveVsHighest": "وفر {pct}% عن الأغلى",
+    "presetLoadedToast": "تم تحميل المثال",
+    "clearedToast": "تم المسح",
+    "undoneToast": "تم التراجع",
+    "savedToast": "تم الحفظ",
+    "loadedToast": "تم التحميل",
+    "deletedToast": "تم الحذف",
+    "exportedToast": "تم تنزيل JSON",
+    "importedToast": "تم استيراد النسخة",
+    "importFailedToast": "ملف JSON غير صالح",
+    "copiedToast": "تم النسخ",
+    "copyFailedToast": "تعذر النسخ",
+    "sampleBottle": "عبوة عادية",
+    "sampleJug": "حجم عائلي",
+    "sampleTwin": "عبوتان",
+    "sampleBag": "كيس عادي",
+    "sampleFamily": "كيس عائلي",
+    "samplePound": "رطل مستورد",
+    "sampleTissueA": "100 منديل",
+    "sampleTissueB": "120 منديلًا",
+    "sampleTissueC": "مع قسيمة",
+    "u_ml": "مل",
+    "u_l": "لتر",
+    "u_floz": "fl oz",
+    "u_pt": "pt",
+    "u_gal": "gal",
+    "u_g": "جم",
+    "u_kg": "كجم",
+    "u_mg": "مجم",
+    "u_oz": "oz",
+    "u_lb": "lb",
+    "u_jin": "600 جم",
+    "u_pc": "قطعة",
+    "u_pk10": "×10",
+    "u_dz": "دستة",
+    "u_pk100": "×100",
+    "d_ml": "مل",
+    "d_100ml": "100 مل",
+    "d_l": "لتر",
+    "d_floz": "fl oz",
+    "d_g": "جم",
+    "d_100g": "100 جم",
+    "d_kg": "كجم",
+    "d_oz": "oz",
+    "d_lb": "lb",
+    "d_jin": "600 جم",
+    "d_pc": "قطعة",
+    "d_10pc": "10 قطع",
+    "d_100pc": "100 قطعة",
+    "p_none": "بلا عرض",
+    "p_b1g1": "1+1",
+    "p_b2g1": "2+1",
+    "p_b3g1": "3+1",
+    "p_second50": "الثاني −50%",
+    "p_pctOff": "خصم %",
+    "p_amtOff": "− قسيمة"
+  },
+  "hi": {
+    "name": "हिन्दी",
+    "pastTitle": "संस्करण इतिहास",
+    "pastCurrent": "मौजूदा संस्करण",
+    "pastHint": "अलग सेटिंग वाला पुराना संस्करण नए टैब में खोलें या HTML फ़ाइल डाउनलोड करें। यह अपने आप अपडेट नहीं होगा और मौजूदा संस्करण नहीं बदलेगा।",
+    "openPast": "खोलें",
+    "savePast": "डाउनलोड करें",
+    "pastAll": "सभी संस्करण दिखाएँ",
+    "pastLoading": "लोड हो रहा है…",
+    "pastEmpty": "कोई पुराना संस्करण उपलब्ध नहीं है।",
+    "pastUnavailable": "इंटरनेट कनेक्शन जाँचें और इतिहास फिर से खोलें।",
+    "language": "भाषा",
+    "auto": "स्वचालित",
+    "help": "सहायता",
+    "close": "बंद करें",
+    "installApple": "Safari में शेयर करें → होम स्क्रीन पर जोड़ें → जोड़ें पर टैप करें।",
+    "installAndroid": "Chrome में ⋮ मेन्यू खोलें, इंस्टॉल करें या होम स्क्रीन पर जोड़ें चुनें और निर्देशों का पालन करें।",
+    "download": "ऑफ़लाइन इस्तेमाल के लिए HTML डाउनलोड करें",
+    "browserUpdates": "ब्राउज़र हर बार खोलने पर अपडेट जाँचता है।",
+    "updates": "इंस्टॉल किए गए ऐप को अपडेट करने के लिए “अपडेट देखें और इंस्टॉल करें” चुनें। अगली बार खोलने पर नया संस्करण चलेगा।",
+    "downloadHelp": "मौजूदा संस्करण को ऑफ़लाइन HTML फ़ाइल में सहेजें। डाउनलोड से इंस्टॉल किया गया ऐप अपडेट नहीं होगा। अपडेट के बाद फ़ाइल फिर डाउनलोड करें।",
+    "fixedVersion": "इंटरनेट से जुड़े होने पर भी HTML फ़ाइल अपने आप अपडेट नहीं होती। नए संस्करण के लिए इसे दोबारा डाउनलोड करें।",
+    "author": "TaiOne सुनने में ताइवान जैसा लगता है। उम्मीद है कि अगर आपको ये छोटे-छोटे टूल पसंद आएँ, तो ताइवान भी थोड़ा और प्यारा लगेगा।",
+    "feedback": "समस्या रिपोर्ट / सुझाव / नए ऐप का अनुरोध",
+    "clear": "रीसेट",
+    "checkUpdate": "अपडेट देखें और इंस्टॉल करें",
+    "checking": "जाँच जारी है…",
+    "latest": "आपके पास नवीनतम संस्करण है।",
+    "updated": "अगली बार ऐप खोलने पर नया संस्करण लागू होगा।",
+    "updateFailed": "अपडेट नहीं हुआ। कनेक्शन जाँचकर फिर प्रयास करें।",
+    "appTitle": "इकाई मूल्य तुलना",
+    "bestDeal": "सबसे सस्ता",
+    "tieVerdict": "बराबरी पर सबसे अच्छा",
+    "showPer": "दिखाएँ प्रति",
+    "share": "शेयर",
+    "modeVolume": "मात्रा (ml)",
+    "modeWeight": "वज़न (g)",
+    "modeCount": "संख्या",
+    "currency": "मुद्रा",
+    "preset": "उदाहरण",
+    "presetPlaceholder": "उदाहरण…",
+    "presetDrinks": "दूध (ml / L)",
+    "presetPantry": "कॉफ़ी (g / kg)",
+    "presetTissue": "टिश्यू (× पैक)",
+    "addItemCount": "जोड़ें ({n}/{max})",
+    "saveList": "सहेजें",
+    "undo": "पूर्ववत",
+    "savedTitle": "सहेजी गई तुलनाएँ",
+    "exportJson": "JSON निर्यात",
+    "importJson": "JSON आयात",
+    "localOnly": "केवल इस डिवाइस पर सहेजा जाता है।",
+    "savedEmpty": "अभी कोई रिकॉर्ड नहीं है।",
+    "savedUntitled": "तुलना",
+    "itemCountWord": "{n} उत्पाद",
+    "loadBtn": "खोलें",
+    "deleteBtn": "हटाएँ",
+    "introHelp": "अलग-अलग इकाइयों और ऑफ़र के साथ 2–6 उत्पादों की तुलना कर असली सबसे सस्ता विकल्प तुरंत जानें।",
+    "howToTitle": "त्वरित गाइड",
+    "tipUnits": "ml व L या g व kg को आसानी से साथ में तुलना करें।",
+    "tipPromos": "पैक, 1 पर 1 मुफ़्त, दूसरे पर 50% छूट, % छूट और कूपन जोड़ें।",
+    "tipBackup": "रिकॉर्ड सहेजें और JSON बैकअप लें। बिना विज्ञापन, ऑफ़लाइन चले।",
+    "itemDefault": "उत्पाद {id}",
+    "itemNameLabel": "उत्पाद {id} नाम",
+    "removeItem": "{id} हटाएँ",
+    "priceLabel": "कीमत",
+    "packsLabel": "पैक",
+    "sizeLabel": "आकार",
+    "unitLabel": "इकाई",
+    "promoLabel": "ऑफ़र",
+    "pctOffInput": "% छूट",
+    "amtOffInput": "− छूट",
+    "needInput": "अधूरा",
+    "enterHint": "सही कीमत और आकार दर्ज करें।",
+    "winBadge": "#1 बेस्ट",
+    "tieBadge": "#1 बराबर",
+    "formulaReadout": "भुगतान {pay} · कुल {qty}",
+    "emptyVerdict": "कीमत दर्ज करें",
+    "emptySub": "कम से कम दो उत्पाद भरें।",
+    "needOneMore": "एक और उत्पाद भरें।",
+    "allSamePrice": "सभी की इकाई कीमत समान है।",
+    "saveVsSecond": "दूसरे से {pct}% बचत",
+    "saveVsHighest": "सबसे महँगे से {pct}% बचत",
+    "presetLoadedToast": "उदाहरण लोड हुआ",
+    "clearedToast": "साफ़ हुआ",
+    "undoneToast": "पूर्ववत हुआ",
+    "savedToast": "सहेजा गया",
+    "loadedToast": "लोड हुआ",
+    "deletedToast": "हटाया गया",
+    "exportedToast": "JSON डाउनलोड हुआ",
+    "importedToast": "बैकअप आयात हुआ",
+    "importFailedToast": "अमान्य JSON",
+    "copiedToast": "कॉपी हुआ",
+    "copyFailedToast": "कॉपी विफल",
+    "sampleBottle": "सामान्य बोतल",
+    "sampleJug": "बड़ा पैक",
+    "sampleTwin": "2 पैक",
+    "sampleBag": "स्टैंडर्ड बैग",
+    "sampleFamily": "फ़ैमिली पैक",
+    "samplePound": "1 पाउंड",
+    "sampleTissueA": "100 शीट",
+    "sampleTissueB": "120 शीट",
+    "sampleTissueC": "कूपन पैक",
+    "u_ml": "ml",
+    "u_l": "L",
+    "u_floz": "fl oz",
+    "u_pt": "pt",
+    "u_gal": "gal",
+    "u_g": "g",
+    "u_kg": "kg",
+    "u_mg": "mg",
+    "u_oz": "oz",
+    "u_lb": "lb",
+    "u_jin": "600g",
+    "u_pc": "नग",
+    "u_pk10": "×10",
+    "u_dz": "दर्जन",
+    "u_pk100": "×100",
+    "d_ml": "ml",
+    "d_100ml": "100 ml",
+    "d_l": "L",
+    "d_floz": "fl oz",
+    "d_g": "g",
+    "d_100g": "100 g",
+    "d_kg": "kg",
+    "d_oz": "oz",
+    "d_lb": "lb",
+    "d_jin": "600 g",
+    "d_pc": "नग",
+    "d_10pc": "10 नग",
+    "d_100pc": "100 नग",
+    "p_none": "कोई छूट नहीं",
+    "p_b1g1": "1+1",
+    "p_b2g1": "2+1",
+    "p_b3g1": "3+1",
+    "p_second50": "दूसरा 50% कम",
+    "p_pctOff": "% छूट",
+    "p_amtOff": "− कूपन"
+  },
+  "bn": {
+    "name": "বাংলা",
+    "pastTitle": "সংস্করণের ইতিহাস",
+    "pastCurrent": "বর্তমান সংস্করণ",
+    "pastHint": "আলাদা সেটিংসসহ পুরোনো সংস্করণ নতুন ট্যাবে খুলুন বা HTML ফাইল ডাউনলোড করুন। এটি নিজে থেকে আপডেট হবে না এবং বর্তমান সংস্করণ বদলাবে না।",
+    "openPast": "খুলুন",
+    "savePast": "ডাউনলোড",
+    "pastAll": "সব সংস্করণ দেখুন",
+    "pastLoading": "লোড হচ্ছে…",
+    "pastEmpty": "কোনো পুরোনো সংস্করণ নেই।",
+    "pastUnavailable": "ইন্টারনেট সংযোগ দেখে আবার ইতিহাস খুলুন।",
+    "language": "ভাষা",
+    "auto": "স্বয়ংক্রিয়",
+    "help": "সহায়তা",
+    "close": "বন্ধ করুন",
+    "installApple": "Safari-তে শেয়ার → হোম স্ক্রিনে যোগ করুন → যোগ করুন চাপুন।",
+    "installAndroid": "Chrome-এ ⋮ মেনু খুলুন, ইনস্টল করুন বা হোম স্ক্রিনে যোগ করুন বেছে নিন এবং নির্দেশনা অনুসরণ করুন।",
+    "download": "অফলাইনে ব্যবহারের জন্য HTML ডাউনলোড করুন",
+    "browserUpdates": "ব্রাউজার প্রতিবার খোলার সময় আপডেট খোঁজে।",
+    "updates": "ইনস্টল করা অ্যাপ আপডেট করতে “আপডেট খুঁজুন ও ইনস্টল করুন” বেছে নিন। পরের বার খুললে নতুন সংস্করণ চালু হবে।",
+    "downloadHelp": "বর্তমান সংস্করণ অফলাইন HTML ফাইল হিসেবে রাখুন। ডাউনলোড করলে ইনস্টল করা অ্যাপ আপডেট হয় না। আপডেটের পর আবার ডাউনলোড করুন।",
+    "fixedVersion": "ইন্টারনেট সংযোগ থাকলেও HTML ফাইল নিজে থেকে আপডেট হয় না। নতুন সংস্করণের জন্য আবার ডাউনলোড করুন।",
+    "author": "TaiOne নামটি শুনতে তাইওয়ানের মতো। আশা করি এই ছোট ছোট টুলগুলো আপনার ভালো লাগলে তাইওয়ানকেও আরেকটু বেশি ভালো লাগবে।",
+    "feedback": "সমস্যা জানান / পরামর্শ / নতুন অ্যাপের অনুরোধ",
+    "clear": "মুছুন",
+    "checkUpdate": "আপডেট খুঁজুন ও ইনস্টল করুন",
+    "checking": "যাচাই চলছে…",
+    "latest": "আপনার কাছে সর্বশেষ সংস্করণ আছে।",
+    "updated": "পরের বার অ্যাপ খুললে নতুন সংস্করণ চালু হবে।",
+    "updateFailed": "আপডেট হয়নি। সংযোগ দেখে আবার চেষ্টা করুন।",
+    "appTitle": "একক মূল্য তুলনা",
+    "bestDeal": "সেরা সাশ্রয়",
+    "tieVerdict": "সমান সেরা",
+    "showPer": "প্রতি দেখান",
+    "share": "শেয়ার",
+    "modeVolume": "আয়তন",
+    "modeWeight": "ওজন",
+    "modeCount": "সংখ্যা",
+    "currency": "মুদ্রা",
+    "preset": "উদাহরণ",
+    "presetPlaceholder": "উদাহরণ…",
+    "presetDrinks": "দুধ (ml / L)",
+    "presetPantry": "কফি (g / kg)",
+    "presetTissue": "টিস্যু (× প্যাক)",
+    "addItemCount": "যোগ করুন ({n}/{max})",
+    "saveList": "সংরক্ষণ",
+    "undo": "পূর্বাবস্থা",
+    "savedTitle": "সংরক্ষিত তুলনা",
+    "exportJson": "JSON রপ্তানি",
+    "importJson": "JSON আমদানি",
+    "localOnly": "শুধু এই ডিভাইসে থাকে।",
+    "savedEmpty": "কোনো রেকর্ড নেই।",
+    "savedUntitled": "তুলনা",
+    "itemCountWord": "{n}টি পণ্য",
+    "loadBtn": "খুলুন",
+    "deleteBtn": "মুছুন",
+    "introHelp": "ভিন্ন একক ও অফারসহ ২–৬টি পণ্যের প্রকৃত একক মূল্য দ্রুত তুলনা করুন।",
+    "howToTitle": "সংক্ষিপ্ত নিয়ম",
+    "tipUnits": "ml ও L বা g ও kg একসাথে তুলনা করুন।",
+    "tipPromos": "প্যাক, ১+১, ২য়টিতে ৫০% ছাড়, % ছাড় ও কুপন হিসাব করুন।",
+    "tipBackup": "ডিভাইসে সংরক্ষণ ও JSON ব্যাকআপ নিন। বিজ্ঞাপনহীন ও অফলাইন।",
+    "itemDefault": "পণ্য {id}",
+    "itemNameLabel": "পণ্য {id} নাম",
+    "removeItem": "{id} মুছুন",
+    "priceLabel": "দাম",
+    "packsLabel": "প্যাক",
+    "sizeLabel": "পরিমাণ",
+    "unitLabel": "একক",
+    "promoLabel": "অফার",
+    "pctOffInput": "% ছাড়",
+    "amtOffInput": "− ছাড়",
+    "needInput": "তথ্য দিন",
+    "enterHint": "সঠিক দাম ও পরিমাণ দিন।",
+    "winBadge": "#1 সেরা",
+    "tieBadge": "#1 সমান",
+    "formulaReadout": "মোট {pay} · পাবেন {qty}",
+    "emptyVerdict": "দাম লিখুন",
+    "emptySub": "অন্তত ২টি পণ্য পূরণ করুন।",
+    "needOneMore": "আরও একটি পণ্য লিখুন।",
+    "allSamePrice": "সবগুলোর একক মূল্য সমান।",
+    "saveVsSecond": "২য়টির চেয়ে {pct}% কম",
+    "saveVsHighest": "সর্বোচ্চের চেয়ে {pct}% কম",
+    "presetLoadedToast": "উদাহরণ লোড হয়েছে",
+    "clearedToast": "মুছে ফেলা হয়েছে",
+    "undoneToast": "ফিরিয়ে আনা হয়েছে",
+    "savedToast": "সংরক্ষিত",
+    "loadedToast": "লোড হয়েছে",
+    "deletedToast": "মুছে ফেলা হয়েছে",
+    "exportedToast": "JSON ডাউনলোড হয়েছে",
+    "importedToast": "ব্যাকআপ আমদানি হয়েছে",
+    "importFailedToast": "ভুল JSON",
+    "copiedToast": "কপি হয়েছে",
+    "copyFailedToast": "কপি হয়নি",
+    "sampleBottle": "সাধারণ বোতল",
+    "sampleJug": "বড় বোতল",
+    "sampleTwin": "২ প্যাক",
+    "sampleBag": "সাধারণ প্যাক",
+    "sampleFamily": "ফ্যামিলি প্যাক",
+    "samplePound": "১ পাউন্ড",
+    "sampleTissueA": "১০০ শিট",
+    "sampleTissueB": "১২০ শিট",
+    "sampleTissueC": "কুপন প্যাক",
+    "u_ml": "ml",
+    "u_l": "L",
+    "u_floz": "fl oz",
+    "u_pt": "pt",
+    "u_gal": "gal",
+    "u_g": "g",
+    "u_kg": "kg",
+    "u_mg": "mg",
+    "u_oz": "oz",
+    "u_lb": "lb",
+    "u_jin": "600g",
+    "u_pc": "টি",
+    "u_pk10": "×১০",
+    "u_dz": "ডজন",
+    "u_pk100": "×১০০",
+    "d_ml": "ml",
+    "d_100ml": "100 ml",
+    "d_l": "L",
+    "d_floz": "fl oz",
+    "d_g": "g",
+    "d_100g": "100 g",
+    "d_kg": "kg",
+    "d_oz": "oz",
+    "d_lb": "lb",
+    "d_jin": "600 g",
+    "d_pc": "টি",
+    "d_10pc": "১০টি",
+    "d_100pc": "১০০টি",
+    "p_none": "অফার নেই",
+    "p_b1g1": "1+1",
+    "p_b2g1": "2+1",
+    "p_b3g1": "3+1",
+    "p_second50": "২য়টি −50%",
+    "p_pctOff": "% ছাড়",
+    "p_amtOff": "− কুপন"
+  },
+  "id": {
+    "name": "Bahasa Indonesia",
+    "pastTitle": "Riwayat versi",
+    "pastCurrent": "Versi saat ini",
+    "pastHint": "Buka versi tetap di tab baru dengan pengaturan terpisah atau unduh file HTML. Versi saat ini tidak berubah.",
+    "openPast": "Buka",
+    "savePast": "Unduh",
+    "pastAll": "Tampilkan semua versi",
+    "pastLoading": "Memuat…",
+    "pastEmpty": "Belum ada versi sebelumnya.",
+    "pastUnavailable": "Periksa koneksi internet dan buka kembali riwayat versi.",
+    "language": "Bahasa",
+    "auto": "Otomatis",
+    "help": "Bantuan",
+    "close": "Tutup",
+    "installApple": "Di Safari, ketuk Bagikan → Tambah ke Layar Utama → Tambah.",
+    "installAndroid": "Di Chrome, buka menu ⋮, pilih Instal atau Tambahkan ke layar utama, lalu ikuti petunjuknya.",
+    "download": "Unduh HTML untuk penggunaan offline",
+    "browserUpdates": "Browser memeriksa pembaruan setiap kali dibuka.",
+    "updates": "Untuk memperbarui aplikasi terinstal, pilih “Periksa dan instal pembaruan”. Versi baru berlaku saat aplikasi dibuka kembali.",
+    "downloadHelp": "Simpan versi saat ini sebagai HTML luring. Unduhan tidak memperbarui aplikasi terinstal. Unduh kembali setelah memperbarui aplikasi.",
+    "fixedVersion": "File HTML tidak diperbarui otomatis meskipun terhubung ke internet. Unduh lagi untuk mendapatkan versi yang lebih baru.",
+    "author": "TaiOne terdengar seperti Taiwan. Jika Anda menyukai alat-alat kecil ini, semoga Anda juga makin menyukai Taiwan.",
+    "feedback": "Laporkan masalah / saran / ide aplikasi",
+    "clear": "Hapus",
+    "checkUpdate": "Periksa dan instal pembaruan",
+    "checking": "Memeriksa…",
+    "latest": "Versi sudah terbaru.",
+    "updated": "Pembaruan akan diterapkan saat aplikasi dibuka kembali.",
+    "updateFailed": "Pembaruan gagal. Periksa koneksi dan coba lagi.",
+    "appTitle": "Banding harga satuan",
+    "bestDeal": "Paling hemat",
+    "tieVerdict": "Seri termurah",
+    "showPer": "Tampilkan per",
+    "share": "Bagikan",
+    "modeVolume": "Volume",
+    "modeWeight": "Berat",
+    "modeCount": "Jumlah",
+    "currency": "Mata uang",
+    "preset": "Contoh",
+    "presetPlaceholder": "Contoh…",
+    "presetDrinks": "Susu (ml / L)",
+    "presetPantry": "Kopi (g / kg)",
+    "presetTissue": "Tisu (× pak)",
+    "addItemCount": "Tambah ({n}/{max})",
+    "saveList": "Simpan",
+    "undo": "Urungkan",
+    "savedTitle": "Perbandingan tersimpan",
+    "exportJson": "Ekspor JSON",
+    "importJson": "Impor JSON",
+    "localOnly": "Hanya disimpan di perangkat ini.",
+    "savedEmpty": "Belum ada catatan.",
+    "savedUntitled": "Perbandingan",
+    "itemCountWord": "{n} item",
+    "loadBtn": "Muat",
+    "deleteBtn": "Hapus",
+    "introHelp": "Bandingkan 2–6 produk beda satuan dan promo untuk melihat harga satuan termurah secara instan.",
+    "howToTitle": "Panduan singkat",
+    "tipUnits": "Campur satuan ml/L, g/kg, atau lb dengan bebas.",
+    "tipPromos": "Hitung pak, beli 1 gratis 1, ke-2 diskon 50%, % atau kupon.",
+    "tipBackup": "Simpan lokal dan cadangkan ke JSON. Tanpa iklan dan luring.",
+    "itemDefault": "Produk {id}",
+    "itemNameLabel": "Nama {id}",
+    "removeItem": "Hapus {id}",
+    "priceLabel": "Harga",
+    "packsLabel": "Pak",
+    "sizeLabel": "Ukuran",
+    "unitLabel": "Satuan",
+    "promoLabel": "Promo",
+    "pctOffInput": "% diskon",
+    "amtOffInput": "− Diskon",
+    "needInput": "Isi data",
+    "enterHint": "Masukkan harga & ukuran valid.",
+    "winBadge": "#1 Hemat",
+    "tieBadge": "#1 Seri",
+    "formulaReadout": "Bayar {pay} · Dapat {qty}",
+    "emptyVerdict": "Masukkan harga",
+    "emptySub": "Isi minimal dua produk.",
+    "needOneMore": "Isi satu produk lagi.",
+    "allSamePrice": "Harga satuan sama.",
+    "saveVsSecond": "Hemat {pct}% vs #2",
+    "saveVsHighest": "Hemat {pct}% vs tertinggi",
+    "presetLoadedToast": "Contoh dimuat",
+    "clearedToast": "Dibersihkan",
+    "undoneToast": "Diurungkan",
+    "savedToast": "Tersimpan",
+    "loadedToast": "Dimuat",
+    "deletedToast": "Dihapus",
+    "exportedToast": "JSON diunduh",
+    "importedToast": "Cadangan diimpor",
+    "importFailedToast": "JSON tidak valid",
+    "copiedToast": "Disalin",
+    "copyFailedToast": "Gagal menyalin",
+    "sampleBottle": "Botol",
+    "sampleJug": "Besar",
+    "sampleTwin": "Isi 2",
+    "sampleBag": "Reguler",
+    "sampleFamily": "Jumbo",
+    "samplePound": "1 pon",
+    "sampleTissueA": "100 lembar",
+    "sampleTissueB": "120 lembar",
+    "sampleTissueC": "Pak kupon",
+    "u_ml": "ml",
+    "u_l": "L",
+    "u_floz": "fl oz",
+    "u_pt": "pt",
+    "u_gal": "gal",
+    "u_g": "g",
+    "u_kg": "kg",
+    "u_mg": "mg",
+    "u_oz": "oz",
+    "u_lb": "lb",
+    "u_jin": "600g",
+    "u_pc": "pcs",
+    "u_pk10": "×10",
+    "u_dz": "lusin",
+    "u_pk100": "×100",
+    "d_ml": "ml",
+    "d_100ml": "100 ml",
+    "d_l": "L",
+    "d_floz": "fl oz",
+    "d_g": "g",
+    "d_100g": "100 g",
+    "d_kg": "kg",
+    "d_oz": "oz",
+    "d_lb": "lb",
+    "d_jin": "600 g",
+    "d_pc": "pcs",
+    "d_10pc": "10 pcs",
+    "d_100pc": "100 pcs",
+    "p_none": "Tanpa promo",
+    "p_b1g1": "1+1",
+    "p_b2g1": "2+1",
+    "p_b3g1": "3+1",
+    "p_second50": "Ke-2 −50%",
+    "p_pctOff": "% diskon",
+    "p_amtOff": "− Kupon"
+  },
+  "vi": {
+    "name": "Tiếng Việt",
+    "pastTitle": "Lịch sử phiên bản",
+    "pastCurrent": "Phiên bản hiện tại",
+    "pastHint": "Mở phiên bản cố định trong thẻ mới với cài đặt riêng hoặc tải tệp HTML. Phiên bản hiện tại không thay đổi.",
+    "openPast": "Mở",
+    "savePast": "Tải xuống",
+    "pastAll": "Hiện tất cả phiên bản",
+    "pastLoading": "Đang tải…",
+    "pastEmpty": "Chưa có phiên bản cũ.",
+    "pastUnavailable": "Kiểm tra kết nối rồi mở lại lịch sử phiên bản.",
+    "language": "Ngôn ngữ",
+    "auto": "Tự động",
+    "help": "Hướng dẫn",
+    "close": "Đóng",
+    "installApple": "Trong Safari, chạm Chia sẻ → Thêm vào MH chính → Thêm.",
+    "installAndroid": "Trong Chrome, mở trình đơn ⋮, chọn Cài đặt hoặc Thêm vào màn hình chính rồi làm theo hướng dẫn.",
+    "download": "Tải tệp HTML dùng ngoại tuyến",
+    "browserUpdates": "Trình duyệt kiểm tra cập nhật mỗi khi mở.",
+    "updates": "Để cập nhật ứng dụng đã cài, chọn “Kiểm tra và cài đặt bản cập nhật”. Phiên bản mới có hiệu lực vào lần mở tiếp theo.",
+    "downloadHelp": "Lưu phiên bản hiện tại dưới dạng HTML ngoại tuyến. Việc tải xuống không cập nhật ứng dụng đã cài. Hãy tải lại tệp sau khi cập nhật.",
+    "fixedVersion": "Tệp HTML không tự cập nhật ngay cả khi có mạng. Hãy tải lại để dùng phiên bản mới hơn.",
+    "author": "TaiOne nghe gần giống Taiwan, tên tiếng Anh của Đài Loan. Nếu bạn thích những công cụ nhỏ này, hy vọng bạn cũng sẽ yêu Đài Loan thêm một chút.",
+    "feedback": "Báo lỗi / góp ý / đề xuất ứng dụng",
+    "clear": "Xóa",
+    "checkUpdate": "Kiểm tra và cài đặt bản cập nhật",
+    "checking": "Đang kiểm tra…",
+    "latest": "Bạn đang dùng phiên bản mới nhất.",
+    "updated": "Bản cập nhật sẽ có hiệu lực khi mở ứng dụng lần tới.",
+    "updateFailed": "Không thể cập nhật. Hãy kiểm tra kết nối và thử lại.",
+    "appTitle": "So sánh đơn giá",
+    "bestDeal": "Rẻ nhất",
+    "tieVerdict": "Đồng hạng rẻ nhất",
+    "showPer": "Hiển thị theo",
+    "share": "Chia sẻ",
+    "modeVolume": "Thể tích",
+    "modeWeight": "Khối lượng",
+    "modeCount": "Số lượng",
+    "currency": "Tiền tệ",
+    "preset": "Mẫu",
+    "presetPlaceholder": "Ví dụ…",
+    "presetDrinks": "Sữa (ml / L)",
+    "presetPantry": "Cà phê (g / kg)",
+    "presetTissue": "Khăn giấy (× gói)",
+    "addItemCount": "Thêm ({n}/{max})",
+    "saveList": "Lưu",
+    "undo": "Hoàn tác",
+    "savedTitle": "Bản so sánh đã lưu",
+    "exportJson": "Xuất JSON",
+    "importJson": "Nhập JSON",
+    "localOnly": "Chỉ lưu trên thiết bị này.",
+    "savedEmpty": "Chưa có bản lưu.",
+    "savedUntitled": "So sánh",
+    "itemCountWord": "{n} món",
+    "loadBtn": "Mở",
+    "deleteBtn": "Xóa",
+    "introHelp": "So sánh 2–6 sản phẩm khác đơn vị và khuyến mãi để tìm đơn giá thực rẻ nhất ngay lập tức.",
+    "howToTitle": "Hướng dẫn nhanh",
+    "tipUnits": "Trộn thoải mái ml với L, g với kg hoặc lb.",
+    "tipPromos": "Tính gói/lốc, mua 1 tặng 1, món 2 giảm 50%, giảm % hoặc phiếu giảm giá.",
+    "tipBackup": "Lưu cục bộ và sao lưu JSON bất kỳ lúc nào. Không quảng cáo, dùng ngoại tuyến.",
+    "itemDefault": "Món {id}",
+    "itemNameLabel": "Tên món {id}",
+    "removeItem": "Xóa {id}",
+    "priceLabel": "Giá",
+    "packsLabel": "Gói/lốc",
+    "sizeLabel": "Quy cách",
+    "unitLabel": "Đơn vị",
+    "promoLabel": "Ưu đãi",
+    "pctOffInput": "% giảm",
+    "amtOffInput": "− Giảm",
+    "needInput": "Thiếu số",
+    "enterHint": "Nhập giá và quy cách hợp lệ.",
+    "winBadge": "#1 Rẻ nhất",
+    "tieBadge": "#1 Hòa",
+    "formulaReadout": "Trả {pay} · Nhận {qty}",
+    "emptyVerdict": "Nhập giá để so sánh",
+    "emptySub": "Điền ít nhất hai sản phẩm.",
+    "needOneMore": "Điền thêm một món.",
+    "allSamePrice": "Đơn giá giống nhau.",
+    "saveVsSecond": "Rẻ hơn #2 {pct}%",
+    "saveVsHighest": "Rẻ hơn cao nhất {pct}%",
+    "presetLoadedToast": "Đã tải mẫu",
+    "clearedToast": "Đã xóa",
+    "undoneToast": "Đã hoàn tác",
+    "savedToast": "Đã lưu",
+    "loadedToast": "Đã tải",
+    "deletedToast": "Đã xóa",
+    "exportedToast": "Đã tải JSON",
+    "importedToast": "Đã nhập sao lưu",
+    "importFailedToast": "JSON không hợp lệ",
+    "copiedToast": "Đã sao chép",
+    "copyFailedToast": "Lỗi sao chép",
+    "sampleBottle": "Chai thường",
+    "sampleJug": "Can lớn",
+    "sampleTwin": "Lốc 2",
+    "sampleBag": "Gói thường",
+    "sampleFamily": "Gói lớn",
+    "samplePound": "1 pound",
+    "sampleTissueA": "100 tờ",
+    "sampleTissueB": "120 tờ",
+    "sampleTissueC": "Có coupon",
+    "u_ml": "ml",
+    "u_l": "L",
+    "u_floz": "fl oz",
+    "u_pt": "pt",
+    "u_gal": "gal",
+    "u_g": "g",
+    "u_kg": "kg",
+    "u_mg": "mg",
+    "u_oz": "oz",
+    "u_lb": "lb",
+    "u_jin": "600g",
+    "u_pc": "cái/tờ",
+    "u_pk10": "×10",
+    "u_dz": "tá (12)",
+    "u_pk100": "×100",
+    "d_ml": "ml",
+    "d_100ml": "100 ml",
+    "d_l": "L",
+    "d_floz": "fl oz",
+    "d_g": "g",
+    "d_100g": "100 g",
+    "d_kg": "kg",
+    "d_oz": "oz",
+    "d_lb": "lb",
+    "d_jin": "600 g",
+    "d_pc": "cái/tờ",
+    "d_10pc": "10 cái",
+    "d_100pc": "100 cái",
+    "p_none": "Không giảm",
+    "p_b1g1": "Mua 1 tặng 1",
+    "p_b2g1": "Mua 2 tặng 1",
+    "p_b3g1": "Mua 3 tặng 1",
+    "p_second50": "Món 2 −50%",
+    "p_pctOff": "Giảm %",
+    "p_amtOff": "− Coupon"
+  },
+  "th": {
+    "name": "ไทย",
+    "pastTitle": "ประวัติเวอร์ชัน",
+    "pastCurrent": "เวอร์ชันปัจจุบัน",
+    "pastHint": "เปิดเวอร์ชันเก่าที่ไม่อัปเดตอัตโนมัติในแท็บใหม่โดยแยกการตั้งค่า หรือดาวน์โหลดไฟล์ HTML เวอร์ชันปัจจุบันจะไม่เปลี่ยนแปลง",
+    "openPast": "เปิด",
+    "savePast": "ดาวน์โหลด",
+    "pastAll": "แสดงทุกเวอร์ชัน",
+    "pastLoading": "กำลังโหลด…",
+    "pastEmpty": "ไม่มีเวอร์ชันเก่าให้ใช้",
+    "pastUnavailable": "ตรวจสอบการเชื่อมต่อแล้วเปิดประวัติเวอร์ชันอีกครั้ง",
+    "language": "ภาษา",
+    "auto": "อัตโนมัติ",
+    "help": "วิธีใช้",
+    "close": "ปิด",
+    "installApple": "ใน Safari แตะแชร์ → เพิ่มไปยังหน้าจอโฮม → เพิ่ม",
+    "installAndroid": "ใน Chrome ให้เปิดเมนู ⋮ เลือกติดตั้งหรือเพิ่มลงในหน้าจอหลัก แล้วทำตามคำแนะนำ",
+    "download": "ดาวน์โหลด HTML สำหรับใช้ออฟไลน์",
+    "browserUpdates": "เบราว์เซอร์จะตรวจสอบการอัปเดตทุกครั้งที่เปิด",
+    "updates": "หากต้องการอัปเดตแอปที่ติดตั้ง ให้เลือก “ตรวจสอบและติดตั้งการอัปเดต” เวอร์ชันใหม่จะมีผลเมื่อเปิดครั้งถัดไป",
+    "downloadHelp": "บันทึกเวอร์ชันปัจจุบันเป็นไฟล์ HTML ออฟไลน์ การดาวน์โหลดจะไม่อัปเดตแอปที่ติดตั้ง โปรดดาวน์โหลดไฟล์อีกครั้งหลังอัปเดต",
+    "fixedVersion": "ไฟล์ HTML จะไม่อัปเดตอัตโนมัติแม้จะเชื่อมต่ออินเทอร์เน็ต หากต้องการเวอร์ชันใหม่ ให้ดาวน์โหลดอีกครั้ง",
+    "author": "TaiOne ออกเสียงคล้ายกับคำว่าไต้หวัน ถ้าคุณชอบเครื่องมือเล็ก ๆ เหล่านี้ ก็หวังว่าคุณจะชอบไต้หวันมากขึ้นอีกนิดด้วย",
+    "feedback": "แจ้งปัญหา / ข้อเสนอแนะ / ขอแอปใหม่",
+    "clear": "ล้าง",
+    "checkUpdate": "ตรวจสอบและติดตั้งการอัปเดต",
+    "checking": "กำลังตรวจสอบ…",
+    "latest": "คุณใช้เวอร์ชันล่าสุดแล้ว",
+    "updated": "เวอร์ชันใหม่จะมีผลเมื่อเปิดแอปครั้งถัดไป",
+    "updateFailed": "อัปเดตไม่สำเร็จ โปรดตรวจสอบการเชื่อมต่อแล้วลองอีกครั้ง",
+    "appTitle": "เทียบราคาต่อหน่วย",
+    "bestDeal": "คุ้มที่สุด",
+    "tieVerdict": "คุ้มเท่ากันอันดับ 1",
+    "showPer": "แสดงต่อ",
+    "share": "แชร์",
+    "modeVolume": "ปริมาตร",
+    "modeWeight": "น้ำหนัก",
+    "modeCount": "จำนวน",
+    "currency": "สกุลเงิน",
+    "preset": "ตัวอย่าง",
+    "presetPlaceholder": "ตัวอย่าง…",
+    "presetDrinks": "นม (ml / L)",
+    "presetPantry": "กาแฟ (g / kg)",
+    "presetTissue": "ทิชชู่ (× แพ็ก)",
+    "addItemCount": "เพิ่ม ({n}/{max})",
+    "saveList": "บันทึก",
+    "undo": "เลิกทำ",
+    "savedTitle": "รายการที่บันทึก",
+    "exportJson": "ส่งออก JSON",
+    "importJson": "นำเข้า JSON",
+    "localOnly": "เก็บไว้ในเครื่องนี้เท่านั้น",
+    "savedEmpty": "ยังไม่มีรายการ",
+    "savedUntitled": "เทียบราคา",
+    "itemCountWord": "{n} รายการ",
+    "loadBtn": "เปิด",
+    "deleteBtn": "ลบ",
+    "introHelp": "เทียบสินค้า 2–6 ชิ้นที่หน่วยต่างกันและมีโปรโมชัน เพื่อหาราคาต่อหน่วยที่ถูกที่สุดทันที",
+    "howToTitle": "วิธีใช้ย่อ",
+    "tipUnits": "ผสมหน่วย ml/L หรือ g/kg ได้ทันที",
+    "tipPromos": "คำนวณแพ็ก, 1 แถม 1, ชิ้นที่ 2 ลด 50%, ลด % หรือคูปองได้",
+    "tipBackup": "บันทึกไว้ในเครื่องและสำรองเป็น JSON ไม่มีโฆษณา ใช้ออฟไลน์ได้",
+    "itemDefault": "สินค้า {id}",
+    "itemNameLabel": "ชื่อสินค้า {id}",
+    "removeItem": "ลบ {id}",
+    "priceLabel": "ราคา",
+    "packsLabel": "แพ็ก",
+    "sizeLabel": "ขนาด",
+    "unitLabel": "หน่วย",
+    "promoLabel": "โปรโมชัน",
+    "pctOffInput": "ลด %",
+    "amtOffInput": "− ส่วนลด",
+    "needInput": "รอข้อมูล",
+    "enterHint": "กรอกราคาและขนาดให้ถูกต้อง",
+    "winBadge": "#1 คุ้มสุด",
+    "tieBadge": "#1 เสมอ",
+    "formulaReadout": "จ่าย {pay} · ได้ {qty}",
+    "emptyVerdict": "กรอกราคาเพื่อเทียบ",
+    "emptySub": "กรอกอย่างน้อย 2 รายการ",
+    "needOneMore": "กรอกเพิ่มอีก 1 รายการ",
+    "allSamePrice": "ราคาต่อหน่วยเท่ากันหมด",
+    "saveVsSecond": "ถูกกว่าอันดับ 2 {pct}%",
+    "saveVsHighest": "ถูกกว่าสูงสุด {pct}%",
+    "presetLoadedToast": "โหลดตัวอย่างแล้ว",
+    "clearedToast": "ล้างแล้ว",
+    "undoneToast": "เลิกทำแล้ว",
+    "savedToast": "บันทึกแล้ว",
+    "loadedToast": "โหลดแล้ว",
+    "deletedToast": "ลบแล้ว",
+    "exportedToast": "ดาวน์โหลด JSON แล้ว",
+    "importedToast": "นำเข้าสำรองแล้ว",
+    "importFailedToast": "JSON ไม่ถูกต้อง",
+    "copiedToast": "คัดลอกแล้ว",
+    "copyFailedToast": "คัดลอกไม่สำเร็จ",
+    "sampleBottle": "ขวดปกติ",
+    "sampleJug": "แกลลอนใหญ่",
+    "sampleTwin": "แพ็กคู่",
+    "sampleBag": "ถุงปกติ",
+    "sampleFamily": "ถุงใหญ่",
+    "samplePound": "1 ปอนด์",
+    "sampleTissueA": "100 แผ่น",
+    "sampleTissueB": "120 แผ่น",
+    "sampleTissueC": "แพ็กคูปอง",
+    "u_ml": "ml",
+    "u_l": "L",
+    "u_floz": "fl oz",
+    "u_pt": "pt",
+    "u_gal": "gal",
+    "u_g": "g",
+    "u_kg": "kg",
+    "u_mg": "mg",
+    "u_oz": "oz",
+    "u_lb": "lb",
+    "u_jin": "600g",
+    "u_pc": "ชิ้น/แผ่น",
+    "u_pk10": "×10",
+    "u_dz": "โหล",
+    "u_pk100": "×100",
+    "d_ml": "ml",
+    "d_100ml": "100 ml",
+    "d_l": "L",
+    "d_floz": "fl oz",
+    "d_g": "g",
+    "d_100g": "100 g",
+    "d_kg": "kg",
+    "d_oz": "oz",
+    "d_lb": "lb",
+    "d_jin": "600 g",
+    "d_pc": "ชิ้น/แผ่น",
+    "d_10pc": "10 ชิ้น",
+    "d_100pc": "100 ชิ้น",
+    "p_none": "ไม่มีโปร",
+    "p_b1g1": "1 แถม 1",
+    "p_b2g1": "2 แถม 1",
+    "p_b3g1": "3 แถม 1",
+    "p_second50": "ชิ้น 2 −50%",
+    "p_pctOff": "ลด %",
+    "p_amtOff": "− คูปอง"
+  }
+};
+
+function matchLanguage(tag) {
+  if (!tag) return;
+  const [base, ...parts] = tag.toLowerCase().replaceAll('_', '-').split('-');
+  if (base === 'zh') {
+    if (parts.includes('hant')) return 'zh-TW';
+    if (parts.includes('hans')) return 'zh-CN';
+    return parts.some(part => ['tw', 'hk', 'mo'].includes(part)) ? 'zh-TW' : 'zh-CN';
+  }
+  if (Object.hasOwn(messages, base)) return base;
+}
+
+function detectLanguage(preferences, language) {
+  const primary = preferences?.[0] || language;
+  return matchLanguage(primary) || 'en';
+}
+
+if (typeof module !== 'undefined') module.exports = { messages, matchLanguage, detectLanguage };
+</script>
+<script>
+'use strict';
+
+(function (globalScope) {
+  const MIN_ITEMS = 2;
+  const MAX_ITEMS = 6;
+  const MAX_SNAPSHOTS = 50;
+  const LETTERS = 'ABCDEF';
+
+  const CURRENCIES = Object.freeze([
+    '$', 'NT$', 'HK$', '¥', '₩', '€', '£', 'S$', 'A$', '₹', '฿', '₫', 'Rp', '₺', '₽', 'R$'
+  ]);
+
+  const MODES = Object.freeze({
+    volume: {
+      baseUnit: 'ml',
+      defaultUnit: 'ml',
+      defaultDisplay: '100ml',
+      units: [
+        { key: 'ml', factor: 1 },
+        { key: 'l', factor: 1000 },
+        { key: 'floz', factor: 29.5735295625 },
+        { key: 'pt', factor: 473.176473 },
+        { key: 'gal', factor: 3785.411784 }
+      ],
+      displayBases: [
+        { key: 'ml', factor: 1 },
+        { key: '100ml', factor: 100 },
+        { key: 'l', factor: 1000 },
+        { key: 'floz', factor: 29.5735295625 }
+      ]
+    },
+    weight: {
+      baseUnit: 'g',
+      defaultUnit: 'g',
+      defaultDisplay: '100g',
+      units: [
+        { key: 'g', factor: 1 },
+        { key: 'kg', factor: 1000 },
+        { key: 'mg', factor: 0.001 },
+        { key: 'oz', factor: 28.349523125 },
+        { key: 'lb', factor: 453.59237 },
+        { key: 'jin', factor: 600 }
+      ],
+      displayBases: [
+        { key: 'g', factor: 1 },
+        { key: '100g', factor: 100 },
+        { key: 'kg', factor: 1000 },
+        { key: 'oz', factor: 28.349523125 },
+        { key: 'lb', factor: 453.59237 },
+        { key: 'jin', factor: 600 }
+      ]
+    },
+    count: {
+      baseUnit: 'pc',
+      defaultUnit: 'pc',
+      defaultDisplay: 'pc',
+      units: [
+        { key: 'pc', factor: 1 },
+        { key: 'pk10', factor: 10 },
+        { key: 'dz', factor: 12 },
+        { key: 'pk100', factor: 100 }
+      ],
+      displayBases: [
+        { key: 'pc', factor: 1 },
+        { key: '10pc', factor: 10 },
+        { key: '100pc', factor: 100 }
+      ]
+    }
+  });
+
+  const PROMO_KEYS = Object.freeze([
+    'none', 'b1g1', 'b2g1', 'b3g1', 'second50', 'pctOff', 'amtOff'
+  ]);
+
+  const PRESETS = Object.freeze({
+    drinks: {
+      mode: 'volume',
+      displayBase: '100ml',
+      items: [
+        { nameKey: 'sampleBottle', name: '', price: '96', size: '936', unit: 'ml', packs: '1', promo: 'none', promoValue: '' },
+        { nameKey: 'sampleJug', name: '', price: '178', size: '1.85', unit: 'l', packs: '1', promo: 'none', promoValue: '' },
+        { nameKey: 'sampleTwin', name: '', price: '135', size: '600', unit: 'ml', packs: '2', promo: 'second50', promoValue: '' }
+      ]
+    },
+    pantry: {
+      mode: 'weight',
+      displayBase: '100g',
+      items: [
+        { nameKey: 'sampleBag', name: '', price: '165', size: '500', unit: 'g', packs: '1', promo: 'none', promoValue: '' },
+        { nameKey: 'sampleFamily', name: '', price: '378', size: '1.2', unit: 'kg', packs: '1', promo: 'pctOff', promoValue: '10' },
+        { nameKey: 'samplePound', name: '', price: '149', size: '1', unit: 'lb', packs: '1', promo: 'none', promoValue: '' }
+      ]
+    },
+    tissue: {
+      mode: 'count',
+      displayBase: '100pc',
+      items: [
+        { nameKey: 'sampleTissueA', name: '', price: '199', size: '100', unit: 'pc', packs: '12', promo: 'none', promoValue: '' },
+        { nameKey: 'sampleTissueB', name: '', price: '185', size: '120', unit: 'pc', packs: '10', promo: 'none', promoValue: '' },
+        { nameKey: 'sampleTissueC', name: '', price: '219', size: '90', unit: 'pc', packs: '14', promo: 'amtOff', promoValue: '20' }
+      ]
+    }
+  });
+
+  function defaultCurrencyForLang(lang) {
+    const map = {
+      'zh-TW': 'NT$',
+      'zh-CN': '¥',
+      ja: '¥',
+      ko: '₩',
+      es: '€',
+      pt: 'R$',
+      fr: '€',
+      de: '€',
+      it: '€',
+      ru: '₽',
+      tr: '₺',
+      ar: '$',
+      hi: '₹',
+      bn: '$',
+      id: 'Rp',
+      vi: '₫',
+      th: '฿',
+      en: '$'
+    };
+    return map[lang] || '$';
+  }
+
+  function parsePositiveOrZero(raw) {
+    if (typeof raw === 'number') return Number.isFinite(raw) ? raw : NaN;
+    if (typeof raw !== 'string') return NaN;
+    const cleaned = raw.replace(/[,\s_]/g, '').replace(/[，]/g, '');
+    if (!cleaned) return NaN;
+    const num = Number(cleaned);
+    return Number.isFinite(num) ? num : NaN;
+  }
+
+  function getUnitFactor(mode, unitKey) {
+    const cfg = MODES[mode];
+    if (!cfg) return NaN;
+    const hit = cfg.units.find(u => u.key === unitKey);
+    return hit ? hit.factor : NaN;
+  }
+
+  function getDisplayFactor(mode, displayKey) {
+    const cfg = MODES[mode];
+    if (!cfg) return NaN;
+    const hit = cfg.displayBases.find(d => d.key === displayKey);
+    return hit ? hit.factor : cfg.displayBases[0].factor;
+  }
+
+  function computeItem(item, mode, displayBase) {
+    const price = parsePositiveOrZero(item?.price);
+    const size = parsePositiveOrZero(item?.size);
+    const packsRaw = item?.packs === '' || item?.packs == null ? 1 : parsePositiveOrZero(item?.packs);
+    const unitFactor = getUnitFactor(mode, item?.unit);
+    const displayFactor = getDisplayFactor(mode, displayBase);
+
+    if (!Number.isFinite(price) || price < 0 || !Number.isFinite(size) || size <= 0 ||
+        !Number.isFinite(packsRaw) || packsRaw <= 0 || !Number.isFinite(unitFactor) ||
+        !Number.isFinite(displayFactor)) {
+      return { valid: false, reason: 'incomplete', effectivePrice: NaN, effectiveBaseQty: NaN, unitPrice: NaN };
+    }
+
+    const baseQtyOne = size * unitFactor * packsRaw;
+    const promo = PROMO_KEYS.includes(item?.promo) ? item.promo : 'none';
+    const param = parsePositiveOrZero(item?.promoValue);
+
+    let effectivePrice = price;
+    let effectiveBaseQty = baseQtyOne;
+
+    if (promo === 'b1g1') {
+      effectiveBaseQty = baseQtyOne * 2;
+    } else if (promo === 'b2g1') {
+      effectivePrice = price * 2;
+      effectiveBaseQty = baseQtyOne * 3;
+    } else if (promo === 'b3g1') {
+      effectivePrice = price * 3;
+      effectiveBaseQty = baseQtyOne * 4;
+    } else if (promo === 'second50') {
+      effectivePrice = price * 1.5;
+      effectiveBaseQty = baseQtyOne * 2;
+    } else if (promo === 'pctOff') {
+      if (Number.isFinite(param)) {
+        const clamped = Math.max(0, Math.min(100, param));
+        effectivePrice = price * (1 - clamped / 100);
+      }
+    } else if (promo === 'amtOff') {
+      if (Number.isFinite(param) && param > 0) {
+        effectivePrice = Math.max(0, price - param);
+      }
+    }
+
+    if (effectiveBaseQty <= 0 || !Number.isFinite(effectivePrice) || !Number.isFinite(effectiveBaseQty)) {
+      return { valid: false, reason: 'invalid', effectivePrice: NaN, effectiveBaseQty: NaN, unitPrice: NaN };
+    }
+
+    const unitPrice = (effectivePrice / effectiveBaseQty) * displayFactor;
+    return {
+      valid: true,
+      promo,
+      effectivePrice,
+      effectiveBaseQty,
+      unitPrice
+    };
+  }
+
+  function compareAll(items, mode, displayBase) {
+    const results = items.map((item, index) => ({
+      index,
+      letter: LETTERS[index] || String(index + 1),
+      ...computeItem(item, mode, displayBase)
+    }));
+
+    const valid = results.filter(r => r.valid && Number.isFinite(r.unitPrice));
+    if (!valid.length) {
+      return { results, validCount: 0, minUnitPrice: NaN, maxUnitPrice: NaN, runnerUpPrice: NaN, winnerIndices: [], decimals: 2 };
+    }
+
+    const sorted = [...valid].sort((a, b) => a.unitPrice - b.unitPrice);
+    const minUnitPrice = sorted[0].unitPrice;
+    const maxUnitPrice = sorted[sorted.length - 1].unitPrice;
+    const tol = Math.max(1e-9, Math.abs(minUnitPrice) * 1e-7);
+
+    const winnerIndices = sorted.filter(r => r.unitPrice <= minUnitPrice + tol).map(r => r.index);
+    const nonWinners = sorted.filter(r => r.unitPrice > minUnitPrice + tol);
+    const runnerUpPrice = nonWinners.length ? nonWinners[0].unitPrice : NaN;
+
+    for (const r of results) {
+      if (!r.valid) {
+        r.isWinner = false;
+        r.isTie = false;
+        r.rank = 0;
+        r.pctMore = NaN;
+        r.absMore = NaN;
+        r.barPct = 0;
+        continue;
+      }
+      r.isWinner = winnerIndices.includes(r.index);
+      r.isTie = r.isWinner && winnerIndices.length > 1;
+      const rankPos = sorted.findIndex(s => s.unitPrice >= r.unitPrice - tol);
+      r.rank = rankPos >= 0 ? rankPos + 1 : 1;
+      r.absMore = Math.max(0, r.unitPrice - minUnitPrice);
+      r.pctMore = minUnitPrice > 0 ? ((r.unitPrice - minUnitPrice) / minUnitPrice) * 100 : (r.unitPrice > 0 ? 100 : 0);
+      r.barPct = maxUnitPrice > 0 ? Math.max(8, Math.min(100, (r.unitPrice / maxUnitPrice) * 100)) : 0;
+    }
+
+    const positiveRef = sorted.find(r => r.unitPrice > 0)?.unitPrice ?? 1;
+    let decimals = 2;
+    if (positiveRef < 0.01) decimals = 4;
+    else if (positiveRef < 1) decimals = 3;
+    else if (positiveRef < 10) decimals = 2;
+    else if (positiveRef >= 1000) decimals = 0;
+    else if (positiveRef >= 100) decimals = 1;
+
+    return {
+      results,
+      validCount: valid.length,
+      minUnitPrice,
+      maxUnitPrice,
+      runnerUpPrice,
+      winnerIndices,
+      decimals
+    };
+  }
+
+  function sanitizeText(val, maxLen = 60) {
+    return typeof val === 'string' ? val.replace(/[\x00-\x1f\x7f]/g, '').slice(0, maxLen) : '';
+  }
+
+  function sanitizeNumText(val, maxLen = 20) {
+    return typeof val === 'number' && Number.isFinite(val)
+      ? String(val).slice(0, maxLen)
+      : sanitizeText(val, maxLen);
+  }
+
+  function blankItem(mode) {
+    const cfg = MODES[mode] || MODES.volume;
+    return {
+      name: '',
+      price: '',
+      size: '',
+      unit: cfg.defaultUnit,
+      packs: '1',
+      promo: 'none',
+      promoValue: ''
+    };
+  }
+
+  function sanitizeItem(raw, mode) {
+    const cfg = MODES[mode] || MODES.volume;
+    const unitKeys = cfg.units.map(u => u.key);
+    const unit = unitKeys.includes(raw?.unit) ? raw.unit : cfg.defaultUnit;
+    const promo = PROMO_KEYS.includes(raw?.promo) ? raw.promo : 'none';
+    return {
+      name: sanitizeText(raw?.name, 50),
+      nameKey: typeof raw?.nameKey === 'string' ? sanitizeText(raw.nameKey, 32) : '',
+      price: sanitizeNumText(raw?.price, 18),
+      size: sanitizeNumText(raw?.size, 18),
+      unit,
+      packs: sanitizeNumText(raw?.packs, 12) || '1',
+      promo,
+      promoValue: sanitizeNumText(raw?.promoValue, 18)
+    };
+  }
+
+  function sanitizeState(raw, fallbackCurrency = '$') {
+    const mode = raw && Object.hasOwn(MODES, raw.mode) ? raw.mode : 'volume';
+    const cfg = MODES[mode];
+    const displayKeys = cfg.displayBases.map(d => d.key);
+    const displayBase = displayKeys.includes(raw?.displayBase) ? raw.displayBase : cfg.defaultDisplay;
+    const currency = CURRENCIES.includes(raw?.currency) ? raw.currency : (CURRENCIES.includes(fallbackCurrency) ? fallbackCurrency : '$');
+    const arr = Array.isArray(raw?.items) ? raw.items.slice(0, MAX_ITEMS) : [];
+    const items = arr.map(it => sanitizeItem(it, mode));
+    while (items.length < MIN_ITEMS) items.push(blankItem(mode));
+    return { mode, displayBase, currency, items };
+  }
+
+  function sanitizeSnapshot(raw) {
+    if (!raw || typeof raw !== 'object') return null;
+    const state = sanitizeState(raw.state || raw, raw.currency);
+    const id = sanitizeText(raw.id, 40) || ('snap-' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6));
+    const title = sanitizeText(raw.title, 60);
+    const savedAt = typeof raw.savedAt === 'string' && /^\d{4}-\d{2}-\d{2}T/.test(raw.savedAt)
+      ? raw.savedAt.slice(0, 30)
+      : new Date().toISOString();
+    return { id, title, savedAt, state };
+  }
+
+  function sanitizeBackup(raw, fallbackCurrency = '$') {
+    if (!raw || typeof raw !== 'object' || Array.isArray(raw)) throw Error('Invalid backup object');
+    const state = raw.state ? sanitizeState(raw.state, fallbackCurrency) : null;
+    const snaps = Array.isArray(raw.snapshots)
+      ? raw.snapshots.map(sanitizeSnapshot).filter(Boolean).slice(0, MAX_SNAPSHOTS)
+      : [];
+    if (!state && !snaps.length) throw Error('Backup contains no usable data');
+    return { state, snapshots: snaps };
+  }
+
+  function formatMoney(amount, currency, decimals) {
+    if (!Number.isFinite(amount)) return '—';
+    const formatted = amount.toLocaleString(undefined, {
+      minimumFractionDigits: decimals,
+      maximumFractionDigits: decimals
+    });
+    return currency + formatted;
+  }
+
+  function formatQty(num) {
+    if (!Number.isFinite(num)) return '0';
+    const rounded = Math.abs(num - Math.round(num)) < 1e-6 ? Math.round(num) : num;
+    return rounded.toLocaleString(undefined, { maximumFractionDigits: 2 });
+  }
+
+  const api = {
+    MIN_ITEMS,
+    MAX_ITEMS,
+    MAX_SNAPSHOTS,
+    LETTERS,
+    CURRENCIES,
+    MODES,
+    PROMO_KEYS,
+    PRESETS,
+    defaultCurrencyForLang,
+    parsePositiveOrZero,
+    getUnitFactor,
+    getDisplayFactor,
+    computeItem,
+    compareAll,
+    blankItem,
+    sanitizeItem,
+    sanitizeState,
+    sanitizeSnapshot,
+    sanitizeBackup,
+    formatMoney,
+    formatQty
+  };
+
+  if (typeof module !== 'undefined' && module.exports) module.exports = api;
+  else globalScope.UnitPriceCalc = api;
+})(typeof globalThis !== 'undefined' ? globalThis : window);
+</script>
+<script>
+'use strict';
+
+(() => {
+  const C = UnitPriceCalc;
+  const el = id => document.getElementById(id);
+
+  const LANG_KEY = 'unit-price-pk.language';
+  const STATE_KEY = 'unit-price-pk.state';
+  const SNAPS_KEY = 'unit-price-pk.snapshots';
+
+  const language = el('language');
+  const dialog = document.querySelector('dialog');
+  const toast = el('toast');
+  const itemsGrid = el('itemsGrid');
+  const displayBaseSelect = el('displayBase');
+  const currencySelect = el('currency');
+  const presetSelect = el('presetSelect');
+  const savedList = el('savedList');
+  const savedCount = el('savedCount');
+  const savedEmpty = el('savedEmpty');
+  const undoBtn = el('undoBtn');
+
+  let toastTimer = 0;
+  let undoState = null;
+  let undoSnaps = null;
+  let cardRefs = [];
+  let choice = matchLanguage(new URLSearchParams(location.search).get('lang'));
+  try { choice ||= matchLanguage(localStorage.getItem('archive:unit-price-pk:v001:' + LANG_KEY)); } catch {}
+
+  function currentLang() {
+    return choice || detectLanguage(navigator.languages, navigator.language);
+  }
+
+  function t() {
+    return messages[currentLang()] || messages.en;
+  }
+
+  function showToast(message, durationMs = 1800) {
+    if (!toast) return;
+    clearTimeout(toastTimer);
+    toast.textContent = String(message ?? '');
+    if (typeof toast.showPopover === 'function') {
+      try { if (toast.matches(':popover-open')) toast.hidePopover(); } catch {}
+      try { toast.showPopover(); } catch {}
+    }
+    toast.classList.add('show');
+    toastTimer = setTimeout(() => {
+      toast.classList.remove('show');
+      if (typeof toast.hidePopover === 'function') {
+        try { if (toast.matches(':popover-open')) toast.hidePopover(); } catch {}
+      }
+    }, durationMs);
+  }
+
+  function safeReadJson(key) {
+    try {
+      const raw = localStorage.getItem('archive:unit-price-pk:v001:' + key);
+      return raw ? JSON.parse(raw) : null;
+    } catch {
+      return null;
+    }
+  }
+
+  function safeWriteJson(key, value) {
+    try {
+      localStorage.setItem('archive:unit-price-pk:v001:' + key, JSON.stringify(value));
+    } catch {}
+  }
+
+  function makePresetState(presetKey, currency) {
+    const preset = C.PRESETS[presetKey] || C.PRESETS.drinks;
+    return {
+      mode: preset.mode,
+      displayBase: preset.displayBase,
+      currency: C.CURRENCIES.includes(currency) ? currency : C.defaultCurrencyForLang(currentLang()),
+      items: preset.items.map(it => ({ ...it }))
+    };
+  }
+
+  function loadInitialState() {
+    const saved = safeReadJson(STATE_KEY);
+    if (saved && typeof saved === 'object') {
+      return C.sanitizeState(saved, C.defaultCurrencyForLang(currentLang()));
+    }
+    return makePresetState('drinks', C.defaultCurrencyForLang(currentLang()));
+  }
+
+  function loadSnapshots() {
+    const raw = safeReadJson(SNAPS_KEY);
+    if (!Array.isArray(raw)) return [];
+    return raw.map(C.sanitizeSnapshot).filter(Boolean).slice(0, C.MAX_SNAPSHOTS);
+  }
+
+  let state = loadInitialState();
+  let snapshots = loadSnapshots();
+
+  // Expose safe read-only hook for site.js manual update guard.
+  window.hasUnsavedEdit = () => false;
+
+  // Populate static version badge with Beta marker.
+  el('version').textContent = RELEASE + ' · Beta';
+
+  // Build language picker.
+  language.add(new Option('', 'auto'));
+  for (const [code, pack] of Object.entries(messages)) {
+    language.add(new Option(pack.name, code));
+  }
+
+  function unitLabel(key) {
+    const labels = t();
+    return labels['u_' + key] || key;
+  }
+
+  function displayBaseLabel(key) {
+    const labels = t();
+    return labels['d_' + key] || key;
+  }
+
+  function promoLabel(key) {
+    const labels = t();
+    return labels['p_' + key] || key;
+  }
+
+  function itemDisplayName(item, index) {
+    const letter = C.LETTERS[index] || String(index + 1);
+    const trimmed = (item.name || '').trim();
+    if (trimmed) return trimmed;
+    if (item.nameKey && t()[item.nameKey]) return t()[item.nameKey];
+    return t().itemDefault.replace('{id}', letter);
+  }
+
+  function itemPlaceholder(item, index) {
+    const letter = C.LETTERS[index] || String(index + 1);
+    if (item.nameKey && t()[item.nameKey]) return t()[item.nameKey];
+    return t().itemDefault.replace('{id}', letter);
+  }
+
+  function persistState() {
+    safeWriteJson(STATE_KEY, state);
+  }
+
+  function persistSnapshots() {
+    safeWriteJson(SNAPS_KEY, snapshots);
+  }
+
+  function saveUndo(prevState, prevSnaps = null) {
+    undoState = JSON.parse(JSON.stringify(prevState));
+    undoSnaps = prevSnaps ? JSON.parse(JSON.stringify(prevSnaps)) : null;
+    undoBtn.hidden = false;
+  }
+
+  function syncToolbarOptions() {
+    const labels = t();
+    const cfg = C.MODES[state.mode];
+
+    // Display base select
+    displayBaseSelect.replaceChildren();
+    for (const d of cfg.displayBases) {
+      displayBaseSelect.add(new Option(displayBaseLabel(d.key), d.key));
+    }
+    displayBaseSelect.value = state.displayBase;
+    displayBaseSelect.setAttribute('aria-label', labels.showPer);
+
+    // Currency select
+    currencySelect.value = state.currency;
+    currencySelect.setAttribute('aria-label', labels.currency);
+
+    // Preset select
+    presetSelect.replaceChildren();
+    presetSelect.add(new Option(labels.presetPlaceholder, ''));
+    presetSelect.add(new Option(labels.presetDrinks, 'drinks'));
+    presetSelect.add(new Option(labels.presetPantry, 'pantry'));
+    presetSelect.add(new Option(labels.presetTissue, 'tissue'));
+    presetSelect.value = '';
+    presetSelect.setAttribute('aria-label', labels.preset);
+
+    // Segmented buttons
+    for (const btn of el('modeGroup').querySelectorAll('button[data-mode]')) {
+      btn.setAttribute('aria-pressed', btn.dataset.mode === state.mode ? 'true' : 'false');
+    }
+
+    // Add item button label & disabled state
+    el('addItemLabel').textContent = labels.addItemCount
+      .replace('{n}', String(state.items.length))
+      .replace('{max}', String(C.MAX_ITEMS));
+    el('addItem').disabled = state.items.length >= C.MAX_ITEMS;
+  }
+
+  function buildCard(item, index) {
+    const labels = t();
+    const cfg = C.MODES[state.mode];
+    const letter = C.LETTERS[index] || String(index + 1);
+
+    const card = document.createElement('article');
+    card.className = 'item-card';
+    card.dataset.index = String(index);
+
+    // Head row
+    const head = document.createElement('div');
+    head.className = 'card-head';
+    const badge = document.createElement('span');
+    badge.className = 'letter-badge';
+    badge.textContent = letter;
+    badge.setAttribute('aria-hidden', 'true');
+
+    const nameInput = document.createElement('input');
+    nameInput.type = 'text';
+    nameInput.className = 'item-name-input';
+    nameInput.maxLength = 50;
+    nameInput.value = item.name || '';
+    nameInput.placeholder = itemPlaceholder(item, index);
+    nameInput.setAttribute('aria-label', labels.itemNameLabel.replace('{id}', letter));
+
+    const removeBtn = document.createElement('button');
+    removeBtn.type = 'button';
+    removeBtn.className = 'remove-btn';
+    removeBtn.textContent = '×';
+    removeBtn.setAttribute('aria-label', labels.removeItem.replace('{id}', letter));
+    removeBtn.hidden = state.items.length <= C.MIN_ITEMS;
+
+    head.append(badge, nameInput, removeBtn);
+
+    // Readout box
+    const readout = document.createElement('div');
+    readout.className = 'readout-box';
+    const readoutTop = document.createElement('div');
+    readoutTop.className = 'readout-top';
+    const unitPriceOut = document.createElement('span');
+    unitPriceOut.className = 'unit-price-out';
+    unitPriceOut.dir = 'ltr';
+    const rankBadge = document.createElement('span');
+    rankBadge.className = 'rank-badge';
+    readoutTop.append(unitPriceOut, rankBadge);
+
+    const barTrack = document.createElement('div');
+    barTrack.className = 'cost-bar-track';
+    barTrack.setAttribute('aria-hidden', 'true');
+    const barFill = document.createElement('div');
+    barFill.className = 'cost-bar-fill';
+    barTrack.append(barFill);
+
+    const formulaOut = document.createElement('div');
+    formulaOut.className = 'formula-text';
+
+    readout.append(readoutTop, barTrack, formulaOut);
+
+    // Price + Packs row
+    const priceGrid = document.createElement('div');
+    priceGrid.className = 'field-grid';
+
+    const priceField = document.createElement('div');
+    priceField.className = 'field';
+    const priceLabel = document.createElement('label');
+    const priceId = 'item-price-' + index;
+    priceLabel.htmlFor = priceId;
+    priceLabel.textContent = labels.priceLabel;
+    const priceInput = document.createElement('input');
+    priceInput.id = priceId;
+    priceInput.type = 'text';
+    priceInput.inputMode = 'decimal';
+    priceInput.autocomplete = 'off';
+    priceInput.placeholder = '0';
+    priceInput.dir = 'ltr';
+    priceInput.value = item.price || '';
+    priceField.append(priceLabel, priceInput);
+
+    const packsField = document.createElement('div');
+    packsField.className = 'field';
+    const packsLabel = document.createElement('label');
+    const packsId = 'item-packs-' + index;
+    packsLabel.htmlFor = packsId;
+    packsLabel.textContent = labels.packsLabel;
+    const packsInput = document.createElement('input');
+    packsInput.id = packsId;
+    packsInput.type = 'text';
+    packsInput.inputMode = 'decimal';
+    packsInput.autocomplete = 'off';
+    packsInput.placeholder = '1';
+    packsInput.dir = 'ltr';
+    packsInput.value = item.packs ?? '1';
+    packsField.append(packsLabel, packsInput);
+
+    priceGrid.append(priceField, packsField);
+
+    // Size + Unit row
+    const sizeRow = document.createElement('div');
+    sizeRow.className = 'size-row';
+
+    const sizeField = document.createElement('div');
+    sizeField.className = 'field';
+    const sizeLabel = document.createElement('label');
+    const sizeId = 'item-size-' + index;
+    sizeLabel.htmlFor = sizeId;
+    sizeLabel.textContent = labels.sizeLabel;
+    const sizeInput = document.createElement('input');
+    sizeInput.id = sizeId;
+    sizeInput.type = 'text';
+    sizeInput.inputMode = 'decimal';
+    sizeInput.autocomplete = 'off';
+    sizeInput.placeholder = '100';
+    sizeInput.dir = 'ltr';
+    sizeInput.value = item.size || '';
+    sizeField.append(sizeLabel, sizeInput);
+
+    const unitField = document.createElement('div');
+    unitField.className = 'field';
+    const unitLbl = document.createElement('label');
+    const unitId = 'item-unit-' + index;
+    unitLbl.htmlFor = unitId;
+    unitLbl.textContent = labels.unitLabel;
+    const unitSelect = document.createElement('select');
+    unitSelect.id = unitId;
+    for (const u of cfg.units) {
+      unitSelect.add(new Option(unitLabel(u.key), u.key));
+    }
+    unitSelect.value = item.unit;
+    unitField.append(unitLbl, unitSelect);
+
+    sizeRow.append(sizeField, unitField);
+
+    // Promo row
+    const promoRow = document.createElement('div');
+    promoRow.className = 'promo-row';
+
+    const promoField = document.createElement('div');
+    promoField.className = 'field';
+    const promoLbl = document.createElement('label');
+    const promoId = 'item-promo-' + index;
+    promoLbl.htmlFor = promoId;
+    promoLbl.textContent = labels.promoLabel;
+    const promoSelect = document.createElement('select');
+    promoSelect.id = promoId;
+    for (const pk of C.PROMO_KEYS) {
+      promoSelect.add(new Option(promoLabel(pk), pk));
+    }
+    promoSelect.value = item.promo || 'none';
+    promoField.append(promoLbl, promoSelect);
+
+    const promoParamField = document.createElement('div');
+    promoParamField.className = 'field promo-param-field';
+    const promoParamLbl = document.createElement('label');
+    const promoParamId = 'item-promoval-' + index;
+    promoParamLbl.htmlFor = promoParamId;
+    const promoParamInput = document.createElement('input');
+    promoParamInput.id = promoParamId;
+    promoParamInput.type = 'text';
+    promoParamInput.inputMode = 'decimal';
+    promoParamInput.autocomplete = 'off';
+    promoParamInput.dir = 'ltr';
+    promoParamInput.value = item.promoValue || '';
+    promoParamField.append(promoParamLbl, promoParamInput);
+
+    promoRow.append(promoField, promoParamField);
+
+    const syncPromoUi = () => {
+      const pk = state.items[index].promo;
+      const needsParam = pk === 'pctOff' || pk === 'amtOff';
+      promoRow.classList.toggle('has-param', needsParam);
+      promoParamField.hidden = !needsParam;
+      if (pk === 'pctOff') {
+        promoParamLbl.textContent = t().pctOffInput;
+        promoParamInput.placeholder = '10';
+      } else if (pk === 'amtOff') {
+        promoParamLbl.textContent = t().amtOffInput;
+        promoParamInput.placeholder = '20';
+      }
+    };
+    syncPromoUi();
+
+    // Wire events directly to state updates (no DOM rebuild while typing!)
+    nameInput.addEventListener('input', () => {
+      state.items[index].name = nameInput.value;
+      if (nameInput.value.trim()) state.items[index].nameKey = '';
+      persistState();
+      updateComputedView();
+    });
+    priceInput.addEventListener('input', () => {
+      state.items[index].price = priceInput.value;
+      persistState();
+      updateComputedView();
+    });
+    packsInput.addEventListener('input', () => {
+      state.items[index].packs = packsInput.value;
+      persistState();
+      updateComputedView();
+    });
+    sizeInput.addEventListener('input', () => {
+      state.items[index].size = sizeInput.value;
+      persistState();
+      updateComputedView();
+    });
+    unitSelect.addEventListener('change', () => {
+      state.items[index].unit = unitSelect.value;
+      persistState();
+      updateComputedView();
+    });
+    promoSelect.addEventListener('change', () => {
+      state.items[index].promo = promoSelect.value;
+      syncPromoUi();
+      persistState();
+      updateComputedView();
+    });
+    promoParamInput.addEventListener('input', () => {
+      state.items[index].promoValue = promoParamInput.value;
+      persistState();
+      updateComputedView();
+    });
+    removeBtn.addEventListener('click', () => {
+      if (state.items.length <= C.MIN_ITEMS) return;
+      saveUndo(state);
+      state.items.splice(index, 1);
+      persistState();
+      rebuildCards();
+    });
+
+    card.append(head, readout, priceGrid, sizeRow, promoRow);
+    return {
+      card,
+      nameInput,
+      removeBtn,
+      unitPriceOut,
+      rankBadge,
+      barFill,
+      formulaOut,
+      priceLabel,
+      packsLabel,
+      sizeLabel,
+      unitLbl,
+      unitSelect,
+      promoLbl,
+      promoSelect,
+      promoParamLbl,
+      promoParamField,
+      syncPromoUi
+    };
+  }
+
+  function rebuildCards() {
+    syncToolbarOptions();
+    cardRefs = [];
+    itemsGrid.replaceChildren();
+    state.items.forEach((item, index) => {
+      const ref = buildCard(item, index);
+      cardRefs.push(ref);
+      itemsGrid.append(ref.card);
+    });
+    updateComputedView();
+  }
+
+  function updateCardLabelsOnly() {
+    const labels = t();
+    cardRefs.forEach((ref, index) => {
+      const item = state.items[index];
+      const letter = C.LETTERS[index] || String(index + 1);
+      ref.nameInput.placeholder = itemPlaceholder(item, index);
+      ref.nameInput.setAttribute('aria-label', labels.itemNameLabel.replace('{id}', letter));
+      ref.removeBtn.setAttribute('aria-label', labels.removeItem.replace('{id}', letter));
+      ref.priceLabel.textContent = labels.priceLabel;
+      ref.packsLabel.textContent = labels.packsLabel;
+      ref.sizeLabel.textContent = labels.sizeLabel;
+      ref.unitLbl.textContent = labels.unitLabel;
+      ref.promoLbl.textContent = labels.promoLabel;
+      for (const opt of ref.unitSelect.options) opt.textContent = unitLabel(opt.value);
+      for (const opt of ref.promoSelect.options) opt.textContent = promoLabel(opt.value);
+      ref.syncPromoUi();
+    });
+  }
+
+  function updateComputedView() {
+    const labels = t();
+    const cmp = C.compareAll(state.items, state.mode, state.displayBase);
+    const baseText = displayBaseLabel(state.displayBase);
+    const rawBaseUnit = unitLabel(C.MODES[state.mode].baseUnit);
+    const verdict = el('verdict');
+
+    // Update each card in place without touching focus or input values.
+    cmp.results.forEach((r, index) => {
+      const ref = cardRefs[index];
+      if (!ref) return;
+      ref.card.classList.toggle('is-winner', r.isWinner);
+      ref.rankBadge.classList.remove('is-win', 'is-high');
+
+      if (!r.valid) {
+        ref.unitPriceOut.textContent = '—';
+        ref.rankBadge.textContent = labels.needInput;
+        ref.barFill.style.width = '0%';
+        ref.formulaOut.textContent = labels.enterHint;
+        return;
+      }
+
+      const money = C.formatMoney(r.unitPrice, state.currency, cmp.decimals);
+      ref.unitPriceOut.textContent = money + ' / ' + baseText;
+      ref.barFill.style.width = r.barPct.toFixed(1) + '%';
+
+      if (r.isWinner) {
+        ref.rankBadge.classList.add('is-win');
+        ref.rankBadge.textContent = r.isTie ? labels.tieBadge : labels.winBadge;
+      } else {
+        ref.rankBadge.classList.add('is-high');
+        ref.rankBadge.textContent = '+' + r.pctMore.toFixed(r.pctMore < 10 ? 1 : 0) + '%';
+      }
+
+      const effPay = C.formatMoney(r.effectivePrice, state.currency, Number.isInteger(r.effectivePrice) ? 0 : 2);
+      const effQty = C.formatQty(r.effectiveBaseQty) + ' ' + rawBaseUnit;
+      ref.formulaOut.textContent = labels.formulaReadout
+        .replace('{pay}', effPay)
+        .replace('{qty}', effQty);
+    });
+
+    // Update Champion Verdict Banner
+    if (!cmp.validCount) {
+      verdict.classList.add('is-empty');
+      el('verdictLabel').textContent = labels.bestDeal;
+      el('verdictName').textContent = labels.emptyVerdict;
+      el('verdictPrice').textContent = '—';
+      el('verdictSub').textContent = labels.emptySub;
+      return;
+    }
+
+    verdict.classList.remove('is-empty');
+    const winNames = cmp.winnerIndices.map(i => {
+      const letter = C.LETTERS[i] || String(i + 1);
+      return letter + ' · ' + itemDisplayName(state.items[i], i);
+    });
+    const isTie = cmp.winnerIndices.length > 1;
+    el('verdictLabel').textContent = isTie ? labels.tieVerdict : labels.bestDeal;
+    el('verdictName').textContent = winNames.join(' / ');
+    el('verdictPrice').textContent = C.formatMoney(cmp.minUnitPrice, state.currency, cmp.decimals) + ' / ' + baseText;
+
+    if (cmp.validCount === 1) {
+      el('verdictSub').textContent = labels.needOneMore;
+    } else if (isTie && cmp.maxUnitPrice <= cmp.minUnitPrice + 1e-7) {
+      el('verdictSub').textContent = labels.allSamePrice;
+    } else {
+      const parts = [];
+      if (Number.isFinite(cmp.runnerUpPrice) && cmp.runnerUpPrice > cmp.minUnitPrice) {
+        const save2 = ((cmp.runnerUpPrice - cmp.minUnitPrice) / cmp.runnerUpPrice) * 100;
+        parts.push(labels.saveVsSecond.replace('{pct}', save2.toFixed(save2 < 10 ? 1 : 0)));
+      }
+      if (cmp.maxUnitPrice > cmp.minUnitPrice) {
+        const saveMax = ((cmp.maxUnitPrice - cmp.minUnitPrice) / cmp.maxUnitPrice) * 100;
+        if (cmp.validCount > 2 || !parts.length) {
+          parts.push(labels.saveVsHighest.replace('{pct}', saveMax.toFixed(saveMax < 10 ? 1 : 0)));
+        }
+      }
+      el('verdictSub').textContent = parts.join(' · ');
+    }
+  }
+
+  function renderSnapshots() {
+    const labels = t();
+    savedCount.textContent = String(snapshots.length);
+    savedEmpty.hidden = snapshots.length > 0;
+    savedList.replaceChildren();
+
+    snapshots.forEach((snap, idx) => {
+      const li = document.createElement('li');
+      li.className = 'saved-item';
+      const meta = document.createElement('div');
+      meta.className = 'saved-meta';
+      const titleLine = document.createElement('div');
+      titleLine.className = 'saved-title-line';
+      titleLine.textContent = snap.title || labels.savedUntitled;
+
+      const cmp = C.compareAll(snap.state.items, snap.state.mode, snap.state.displayBase);
+      const subParts = [snap.savedAt.slice(0, 10)];
+      subParts.push(labels.itemCountWord.replace('{n}', String(snap.state.items.length)));
+      if (cmp.validCount) {
+        subParts.push(
+          C.formatMoney(cmp.minUnitPrice, snap.state.currency, cmp.decimals) +
+          ' / ' + displayBaseLabel(snap.state.displayBase)
+        );
+      }
+      const subLine = document.createElement('div');
+      subLine.className = 'saved-sub-line';
+      subLine.textContent = subParts.join(' · ');
+      meta.append(titleLine, subLine);
+
+      const actions = document.createElement('div');
+      actions.className = 'saved-actions';
+      const loadBtn = document.createElement('button');
+      loadBtn.type = 'button';
+      loadBtn.className = 'btn btn-secondary';
+      loadBtn.textContent = labels.loadBtn;
+      loadBtn.addEventListener('click', () => {
+        saveUndo(state);
+        state = C.sanitizeState(snap.state, state.currency);
+        persistState();
+        rebuildCards();
+        showToast(labels.loadedToast);
+      });
+
+      const delBtn = document.createElement('button');
+      delBtn.type = 'button';
+      delBtn.className = 'btn btn-danger-quiet';
+      delBtn.textContent = labels.deleteBtn;
+      delBtn.addEventListener('click', () => {
+        saveUndo(state, snapshots);
+        snapshots.splice(idx, 1);
+        persistSnapshots();
+        renderSnapshots();
+        showToast(labels.deletedToast);
+      });
+
+      actions.append(loadBtn, delBtn);
+      li.append(meta, actions);
+      savedList.append(li);
+    });
+  }
+
+  function translate() {
+    const code = currentLang();
+    const labels = messages[code];
+    document.documentElement.lang = code;
+    document.documentElement.dir = code === 'ar' ? 'rtl' : 'ltr';
+    document.title = labels.appTitle;
+    language.options[0].textContent = labels.auto;
+    language.value = choice || 'auto';
+    for (const id of ['language', 'help', 'close']) el(id).setAttribute('aria-label', labels[id]);
+    for (const node of document.querySelectorAll('[data-text]')) {
+      const key = node.dataset.text;
+      if (labels[key] != null) node.textContent = labels[key];
+    }
+    const fb = el('feedback');
+    if (fb) {
+      const ver = typeof RELEASE === 'string' ? RELEASE : '';
+      const params = new URLSearchParams({ app: 'unit-price-pk', v: ver, lang: code });
+      fb.setAttribute('href', 'https://peterkuo.github.io/webApps/feedback/?' + params.toString());
+    }
+    syncToolbarOptions();
+    updateCardLabelsOnly();
+    updateComputedView();
+    renderSnapshots();
+  }
+
+  // Events
+  language.onchange = () => {
+    choice = matchLanguage(language.value);
+    try {
+      if (choice) localStorage.setItem('archive:unit-price-pk:v001:' + LANG_KEY, choice);
+      else localStorage.removeItem('archive:unit-price-pk:v001:' + LANG_KEY);
+    } catch {}
+    if (location.protocol !== 'file:') {
+      const url = new URL(location.href);
+      url.searchParams.delete('lang');
+      history.replaceState(null, '', url);
+    }
+    translate();
+  };
+  window.addEventListener('languagechange', () => { if (!choice) translate(); });
+
+  el('help').onclick = () => dialog.showModal();
+
+  displayBaseSelect.addEventListener('change', () => {
+    state.displayBase = displayBaseSelect.value;
+    persistState();
+    updateComputedView();
+  });
+
+  currencySelect.addEventListener('change', () => {
+    state.currency = currencySelect.value;
+    persistState();
+    updateComputedView();
+  });
+
+  el('modeGroup').addEventListener('click', event => {
+    const btn = event.target.closest('button[data-mode]');
+    if (!btn) return;
+    const nextMode = btn.dataset.mode;
+    if (!C.MODES[nextMode] || nextMode === state.mode) return;
+    saveUndo(state);
+    const cfg = C.MODES[nextMode];
+    state.mode = nextMode;
+    state.displayBase = cfg.defaultDisplay;
+    state.items = state.items.map(it => ({
+      ...it,
+      unit: cfg.defaultUnit
+    }));
+    persistState();
+    rebuildCards();
+  });
+
+  presetSelect.addEventListener('change', () => {
+    const key = presetSelect.value;
+    if (!key || !C.PRESETS[key]) return;
+    saveUndo(state);
+    state = makePresetState(key, state.currency);
+    persistState();
+    rebuildCards();
+    showToast(t().presetLoadedToast);
+  });
+
+  el('addItem').addEventListener('click', () => {
+    if (state.items.length >= C.MAX_ITEMS) return;
+    state.items.push(C.blankItem(state.mode));
+    persistState();
+    rebuildCards();
+    cardRefs.at(-1)?.nameInput.focus({ preventScroll: false });
+  });
+
+  el('clearBtn').addEventListener('click', () => {
+    saveUndo(state);
+    const cfg = C.MODES[state.mode];
+    state.items = [C.blankItem(state.mode), C.blankItem(state.mode)];
+    state.displayBase = cfg.defaultDisplay;
+    persistState();
+    rebuildCards();
+    showToast(t().clearedToast);
+  });
+
+  undoBtn.addEventListener('click', () => {
+    if (!undoState) return;
+    state = undoState;
+    persistState();
+    if (undoSnaps) {
+      snapshots = undoSnaps;
+      persistSnapshots();
+      renderSnapshots();
+    }
+    undoState = null;
+    undoSnaps = null;
+    undoBtn.hidden = true;
+    rebuildCards();
+    showToast(t().undoneToast);
+  });
+
+  el('saveSnapshot').addEventListener('click', () => {
+    const cmp = C.compareAll(state.items, state.mode, state.displayBase);
+    const labels = t();
+    let title = labels.savedUntitled;
+    if (cmp.validCount) {
+      const winner = cmp.winnerIndices[0];
+      title = itemDisplayName(state.items[winner], winner) + ' · ' + labels['mode' + state.mode[0].toUpperCase() + state.mode.slice(1)];
+    }
+    const snap = C.sanitizeSnapshot({
+      id: 'snap-' + Date.now().toString(36),
+      title,
+      savedAt: new Date().toISOString(),
+      state: JSON.parse(JSON.stringify(state))
+    });
+    if (!snap) return;
+    snapshots.unshift(snap);
+    if (snapshots.length > C.MAX_SNAPSHOTS) snapshots = snapshots.slice(0, C.MAX_SNAPSHOTS);
+    persistSnapshots();
+    renderSnapshots();
+    el('savedPanel').open = true;
+    showToast(labels.savedToast);
+  });
+
+  el('exportJson').addEventListener('click', () => {
+    const payload = {
+      app: 'unit-price-pk',
+      schemaVersion: 1,
+      exportedAt: new Date().toISOString(),
+      state,
+      snapshots
+    };
+    const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.setAttribute('href', url);
+    a.download = 'unit-price-pk-backup-' + new Date().toISOString().slice(0, 10) + '.json';
+    document.body.append(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+    showToast(t().exportedToast);
+  });
+
+  el('importJsonBtn').addEventListener('click', () => {
+    el('importJsonFile').click();
+  });
+
+  el('importJsonFile').addEventListener('change', async event => {
+    const file = event.target.files?.[0];
+    event.target.value = '';
+    if (!file) return;
+    try {
+      const text = await file.text();
+      if (text.length > 2 * 1024 * 1024) throw Error('File too large');
+      const parsed = JSON.parse(text);
+      const clean = C.sanitizeBackup(parsed, state.currency);
+      saveUndo(state, snapshots);
+      if (clean.state) {
+        state = clean.state;
+        persistState();
+      }
+      if (clean.snapshots.length) {
+        snapshots = clean.snapshots;
+        persistSnapshots();
+      }
+      rebuildCards();
+      renderSnapshots();
+      showToast(t().importedToast);
+    } catch {
+      showToast(t().importFailedToast, 2600);
+    }
+  });
+
+  el('shareBtn').addEventListener('click', async () => {
+    const labels = t();
+    const cmp = C.compareAll(state.items, state.mode, state.displayBase);
+    if (!cmp.validCount) {
+      showToast(labels.emptyVerdict);
+      return;
+    }
+    const baseText = displayBaseLabel(state.displayBase);
+    const lines = [labels.appTitle];
+    const sorted = [...cmp.results].filter(r => r.valid).sort((a, b) => a.unitPrice - b.unitPrice);
+    for (const r of sorted) {
+      const name = r.letter + ' ' + itemDisplayName(state.items[r.index], r.index);
+      const price = C.formatMoney(r.unitPrice, state.currency, cmp.decimals) + ' / ' + baseText;
+      const tag = r.isWinner ? (r.isTie ? labels.tieBadge : labels.winBadge) : ('+' + r.pctMore.toFixed(r.pctMore < 10 ? 1 : 0) + '%');
+      lines.push((r.isWinner ? '★ ' : '· ') + name + ': ' + price + ' (' + tag + ')');
+    }
+    const summary = lines.join('\n');
+    try {
+      if (navigator.share) {
+        await navigator.share({ title: labels.appTitle, text: summary });
+        return;
+      }
+    } catch (err) {
+      if (err && err.name === 'AbortError') return;
+    }
+    try {
+      await navigator.clipboard.writeText(summary);
+      showToast(labels.copiedToast);
+    } catch {
+      // Fallback textarea copy
+      const ta = document.createElement('textarea');
+      ta.value = summary;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.append(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+        showToast(labels.copiedToast);
+      } catch {
+        showToast(labels.copyFailedToast);
+      }
+      ta.remove();
+    }
+  });
+
+  // Initial render
+  rebuildCards();
+  translate();
+})();
+</script>
+<script>
+(function enableDownload() {
+  if (!/^https?:$/.test(location.protocol)) return;
+  const link = document.createElement('a');
+  link.href = location.pathname;
+  link.download = 'unit-price-pk-' + RELEASE + '.html';
+  link.dataset.text = 'download';
+  link.textContent = messages[document.documentElement.lang].download;
+  document.querySelector('dialog footer')?.prepend(link);
+  document.addEventListener('keydown',event=>{
+    if (event.defaultPrevented || !event.cancelable || event.altKey || event.shiftKey ||
+        event.ctrlKey===event.metaKey || event.key.toLowerCase()!=='s') return;
+    event.preventDefault();
+    if (!event.repeat) link.click();
+  });
+})();
+</script>
+</body>
+</html>
