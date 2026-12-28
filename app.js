@@ -22,6 +22,7 @@
 
   let toastTimer = 0;
   let undoState = null;
+  let undoModes = null;
   let undoSnaps = null;
   let cardRefs = [];
   let choice = matchLanguage(new URLSearchParams(location.search).get('lang'));
@@ -77,10 +78,30 @@
     };
   }
 
+  let otherModes = {};
+
+  function restoreModes(raw, active) {
+    const drafts = {};
+    for (const mode of Object.keys(C.MODES)) {
+      const saved = raw?.[mode];
+      if (mode === active.mode || saved?.mode !== mode || !Array.isArray(saved.items)) continue;
+      drafts[mode] = C.sanitizeState(saved, active.currency);
+    }
+    return drafts;
+  }
+
+  function selectDraft(next) {
+    if (state.mode !== next.mode) otherModes[state.mode] = state;
+    delete otherModes[next.mode];
+    state = next;
+  }
+
   function loadInitialState() {
     const saved = safeReadJson(STATE_KEY);
     if (saved && typeof saved === 'object') {
-      return C.sanitizeState(saved, C.defaultCurrencyForLang(currentLang()));
+      const active = C.sanitizeState(saved, C.defaultCurrencyForLang(currentLang()));
+      otherModes = restoreModes(saved.otherModes, active);
+      return active;
     }
     return makePresetState('drinks', C.defaultCurrencyForLang(currentLang()));
   }
@@ -136,7 +157,7 @@
   }
 
   function persistState() {
-    safeWriteJson(STATE_KEY, state);
+    safeWriteJson(STATE_KEY, { ...state, otherModes });
   }
 
   function persistSnapshots() {
@@ -145,6 +166,7 @@
 
   function saveUndo(prevState, prevSnaps = null) {
     undoState = JSON.parse(JSON.stringify(prevState));
+    undoModes = JSON.parse(JSON.stringify(otherModes));
     undoSnaps = prevSnaps ? JSON.parse(JSON.stringify(prevSnaps)) : null;
     undoBtn.hidden = false;
   }
@@ -477,7 +499,7 @@
     cmp.results.forEach((r, index) => {
       const ref = cardRefs[index];
       if (!ref) return;
-      ref.card.classList.toggle('is-winner', r.isWinner);
+      ref.card.classList.toggle('is-winner', r.valid && r.isWinner === true);
       ref.rankBadge.classList.remove('is-win', 'is-high');
 
       if (!r.valid) {
@@ -584,7 +606,7 @@
       loadBtn.textContent = labels.loadBtn;
       loadBtn.addEventListener('click', () => {
         saveUndo(state);
-        state = C.sanitizeState(snap.state, state.currency);
+        selectDraft(C.sanitizeState(snap.state, state.currency));
         persistState();
         rebuildCards();
         showToast(labels.loadedToast);
@@ -669,13 +691,10 @@
     const nextMode = btn.dataset.mode;
     if (!C.MODES[nextMode] || nextMode === state.mode) return;
     saveUndo(state);
-    const cfg = C.MODES[nextMode];
-    state.mode = nextMode;
-    state.displayBase = cfg.defaultDisplay;
-    state.items = state.items.map(it => ({
-      ...it,
-      unit: cfg.defaultUnit
-    }));
+    // Weight, volume and count are independent dimensions. Only the
+    // display currency follows the active comparison across modes.
+    const draft = otherModes[nextMode] || C.sanitizeState({ mode: nextMode }, state.currency);
+    selectDraft({ ...draft, currency: state.currency });
     persistState();
     rebuildCards();
   });
@@ -684,7 +703,7 @@
     const key = presetSelect.value;
     if (!key || !C.PRESETS[key]) return;
     saveUndo(state);
-    state = makePresetState(key, state.currency);
+    selectDraft(makePresetState(key, state.currency));
     persistState();
     rebuildCards();
     showToast(t().presetLoadedToast);
@@ -711,6 +730,8 @@
   undoBtn.addEventListener('click', () => {
     if (!undoState) return;
     state = undoState;
+    otherModes = undoModes;
+    undoModes = null;
     persistState();
     if (undoSnaps) {
       snapshots = undoSnaps;
@@ -752,7 +773,7 @@
       app: 'unit-price-pk',
       schemaVersion: 1,
       exportedAt: new Date().toISOString(),
-      state,
+      state: { ...state, otherModes },
       snapshots
     };
     const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
@@ -782,7 +803,12 @@
       const clean = C.sanitizeBackup(parsed, state.currency);
       saveUndo(state, snapshots);
       if (clean.state) {
-        state = clean.state;
+        if (parsed.state.otherModes) {
+          state = clean.state;
+          otherModes = restoreModes(parsed.state.otherModes, state);
+        } else {
+          selectDraft(clean.state);
+        }
         persistState();
       }
       if (clean.snapshots.length) {

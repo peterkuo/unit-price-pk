@@ -917,7 +917,7 @@ SOFTWARE.</pre></details>
   </dialog>
   <div id="toast" popover="manual" role="status" aria-live="polite"></div>
 <script>
-const RELEASE = 'v002';
+const RELEASE = 'v003';
 </script>
 <script>
 'use strict';
@@ -3835,6 +3835,7 @@ if (typeof module !== 'undefined') module.exports = { messages, matchLanguage, d
 
   let toastTimer = 0;
   let undoState = null;
+  let undoModes = null;
   let undoSnaps = null;
   let cardRefs = [];
   let choice = matchLanguage(new URLSearchParams(location.search).get('lang'));
@@ -3890,10 +3891,30 @@ if (typeof module !== 'undefined') module.exports = { messages, matchLanguage, d
     };
   }
 
+  let otherModes = {};
+
+  function restoreModes(raw, active) {
+    const drafts = {};
+    for (const mode of Object.keys(C.MODES)) {
+      const saved = raw?.[mode];
+      if (mode === active.mode || saved?.mode !== mode || !Array.isArray(saved.items)) continue;
+      drafts[mode] = C.sanitizeState(saved, active.currency);
+    }
+    return drafts;
+  }
+
+  function selectDraft(next) {
+    if (state.mode !== next.mode) otherModes[state.mode] = state;
+    delete otherModes[next.mode];
+    state = next;
+  }
+
   function loadInitialState() {
     const saved = safeReadJson(STATE_KEY);
     if (saved && typeof saved === 'object') {
-      return C.sanitizeState(saved, C.defaultCurrencyForLang(currentLang()));
+      const active = C.sanitizeState(saved, C.defaultCurrencyForLang(currentLang()));
+      otherModes = restoreModes(saved.otherModes, active);
+      return active;
     }
     return makePresetState('drinks', C.defaultCurrencyForLang(currentLang()));
   }
@@ -3949,7 +3970,7 @@ if (typeof module !== 'undefined') module.exports = { messages, matchLanguage, d
   }
 
   function persistState() {
-    safeWriteJson(STATE_KEY, state);
+    safeWriteJson(STATE_KEY, { ...state, otherModes });
   }
 
   function persistSnapshots() {
@@ -3958,6 +3979,7 @@ if (typeof module !== 'undefined') module.exports = { messages, matchLanguage, d
 
   function saveUndo(prevState, prevSnaps = null) {
     undoState = JSON.parse(JSON.stringify(prevState));
+    undoModes = JSON.parse(JSON.stringify(otherModes));
     undoSnaps = prevSnaps ? JSON.parse(JSON.stringify(prevSnaps)) : null;
     undoBtn.hidden = false;
   }
@@ -4290,7 +4312,7 @@ if (typeof module !== 'undefined') module.exports = { messages, matchLanguage, d
     cmp.results.forEach((r, index) => {
       const ref = cardRefs[index];
       if (!ref) return;
-      ref.card.classList.toggle('is-winner', r.isWinner);
+      ref.card.classList.toggle('is-winner', r.valid && r.isWinner === true);
       ref.rankBadge.classList.remove('is-win', 'is-high');
 
       if (!r.valid) {
@@ -4397,7 +4419,7 @@ if (typeof module !== 'undefined') module.exports = { messages, matchLanguage, d
       loadBtn.textContent = labels.loadBtn;
       loadBtn.addEventListener('click', () => {
         saveUndo(state);
-        state = C.sanitizeState(snap.state, state.currency);
+        selectDraft(C.sanitizeState(snap.state, state.currency));
         persistState();
         rebuildCards();
         showToast(labels.loadedToast);
@@ -4482,13 +4504,10 @@ if (typeof module !== 'undefined') module.exports = { messages, matchLanguage, d
     const nextMode = btn.dataset.mode;
     if (!C.MODES[nextMode] || nextMode === state.mode) return;
     saveUndo(state);
-    const cfg = C.MODES[nextMode];
-    state.mode = nextMode;
-    state.displayBase = cfg.defaultDisplay;
-    state.items = state.items.map(it => ({
-      ...it,
-      unit: cfg.defaultUnit
-    }));
+    // Weight, volume and count are independent dimensions. Only the
+    // display currency follows the active comparison across modes.
+    const draft = otherModes[nextMode] || C.sanitizeState({ mode: nextMode }, state.currency);
+    selectDraft({ ...draft, currency: state.currency });
     persistState();
     rebuildCards();
   });
@@ -4497,7 +4516,7 @@ if (typeof module !== 'undefined') module.exports = { messages, matchLanguage, d
     const key = presetSelect.value;
     if (!key || !C.PRESETS[key]) return;
     saveUndo(state);
-    state = makePresetState(key, state.currency);
+    selectDraft(makePresetState(key, state.currency));
     persistState();
     rebuildCards();
     showToast(t().presetLoadedToast);
@@ -4524,6 +4543,8 @@ if (typeof module !== 'undefined') module.exports = { messages, matchLanguage, d
   undoBtn.addEventListener('click', () => {
     if (!undoState) return;
     state = undoState;
+    otherModes = undoModes;
+    undoModes = null;
     persistState();
     if (undoSnaps) {
       snapshots = undoSnaps;
@@ -4565,7 +4586,7 @@ if (typeof module !== 'undefined') module.exports = { messages, matchLanguage, d
       app: 'unit-price-pk',
       schemaVersion: 1,
       exportedAt: new Date().toISOString(),
-      state,
+      state: { ...state, otherModes },
       snapshots
     };
     const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
@@ -4595,7 +4616,12 @@ if (typeof module !== 'undefined') module.exports = { messages, matchLanguage, d
       const clean = C.sanitizeBackup(parsed, state.currency);
       saveUndo(state, snapshots);
       if (clean.state) {
-        state = clean.state;
+        if (parsed.state.otherModes) {
+          state = clean.state;
+          otherModes = restoreModes(parsed.state.otherModes, state);
+        } else {
+          selectDraft(clean.state);
+        }
         persistState();
       }
       if (clean.snapshots.length) {
