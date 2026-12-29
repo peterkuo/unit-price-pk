@@ -2,7 +2,6 @@ import { createServer } from 'node:http';
 import { readFile } from 'node:fs/promises';
 import { existsSync, readFileSync } from 'node:fs';
 import { extname } from 'node:path';
-import { pathToFileURL } from 'node:url';
 import { isAllowedPreviewFile } from './preview.mjs';
 
 const types = {
@@ -56,14 +55,50 @@ async function attachListenerTracker(page) {
 }
 
 async function checkVisibilityAndReachability(page, failures, vpName) {
-  const issues = await page.evaluate(isMobile => {
+  // A closed disclosure can still give its descendants layout rectangles.
+  // Test visible controls first, then reach each panel through its own summary.
+  async function inspect(scope) {
+    const panels = await scope.locator('details').all();
+    for (const panel of panels) {
+      if (await panel.evaluate(el => el.open)) continue;
+      const summary = panel.locator(':scope > summary').first();
+      if (!await summary.isVisible()) continue;
+      if (!await panel.locator('button, select, input:not([type="hidden"]), a[href]').count()) continue;
+      await summary.click({ timeout: 4000 });
+      if (!await panel.evaluate(el => el.open)) {
+        failures.push('[' + vpName + '] disclosure did not open');
+        continue;
+      }
+      try {
+        await checkExposedControls(page, failures, vpName, panel);
+        await inspect(panel);
+      } finally {
+        if (await panel.evaluate(el => el.open)) await summary.click({ timeout: 4000 });
+      }
+    }
+  }
+  await checkExposedControls(page, failures, vpName, page.locator('html'));
+  await inspect(page);
+  await page.evaluate(() => window.scrollTo(0, 0));
+}
+
+async function checkExposedControls(page, failures, vpName, scope) {
+  const issues = await scope.evaluate((root, isMobile) => {
     const out = [];
-    const controls = [...document.querySelectorAll('button, select, input:not([type="hidden"]), a[href]')];
+    const controls = [...root.querySelectorAll('button, select, input:not([type="hidden"]), a[href]')];
     for (const el of controls) {
       if (el.disabled || el.hasAttribute('data-smoke-skip')) continue;
       const style = getComputedStyle(el);
       if (style.display === 'none' || style.visibility === 'hidden' || style.opacity === '0') continue;
       if (el.closest('dialog:not([open])')) continue;
+      let concealed = false;
+      for (let parent = el.parentElement; parent; parent = parent.parentElement) {
+        if (parent.matches('details:not([open])') && !parent.querySelector(':scope > summary')?.contains(el)) {
+          concealed = true;
+          break;
+        }
+      }
+      if (concealed) continue;
       const initialRect = el.getBoundingClientRect();
       if (initialRect.width === 0 && initialRect.height === 0) continue;
 
@@ -141,6 +176,14 @@ async function checkVisibleButtonsLiveness(page, failures, label = 'liveness') {
         (window.__smokeWired && window.__smokeWired.has(el))
       )
     }));
+    // Delegated choices can keep the same text and HTML length. Verify a real transition.
+    const choices = 'button[data-mode]';
+    const state = 'aria-pressed';
+    const choice = await btn.evaluate((el, sel) => el.matches(sel), choices);
+    if (choice && await btn.getAttribute(state) === "true") {
+      await page.locator(choices + '[' + state + '="false"]').first().click({ timeout: 3000 });
+      if (await btn.getAttribute(state) !== "false") failures.push(label + ": choice did not deselect");
+    }
     const before = await page.evaluate(() => ({
       htmlLen: document.body.innerHTML.length,
       text: document.body.innerText,
@@ -159,7 +202,10 @@ async function checkVisibleButtonsLiveness(page, failures, label = 'liveness') {
       dialogs: [...document.querySelectorAll('dialog')].map(d => d.open).join(','),
       storage: (() => { try { return JSON.stringify(localStorage); } catch { return ''; } })()
     }));
-    const changed =
+    const selected = choice && await btn.getAttribute(state) === "true" &&
+      await page.locator(choices + '[' + state + '="true"]').count() === 1;
+    if (choice && !selected) failures.push(label + ": choice did not activate");
+    const changed = selected ||
       before.htmlLen !== after.htmlLen ||
       before.text !== after.text ||
       before.dialogs !== after.dialogs ||
@@ -265,12 +311,14 @@ async function runBrowserSmoke() {
     }
 
     const offlinePath = new URL('../offline.html', import.meta.url);
-    if (existsSync(offlinePath)) {
+    if (!existsSync(offlinePath)) failures.push('[offline] missing offline.html');
+    else {
       const page = await browser.newPage({ viewport: { width: 1280, height: 800 } });
       await attachListenerTracker(page);
       page.on('console', msg => { if (msg.type() === 'error') failures.push(`[offline] console.error: ${msg.text()}`); });
       page.on('pageerror', err => failures.push(`[offline] pageerror: ${err.message}`));
-      await page.goto(pathToFileURL(offlinePath).href, { waitUntil: 'load' });
+      await page.goto(offlinePath.href, { waitUntil: 'load' });
+      if (page.url() !== offlinePath.href) failures.push('[offline] unexpected document URL');
       const overflow = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth + 1);
       if (overflow) failures.push('[offline] horizontal overflow detected');
       await checkVisibleButtonsLiveness(page, failures, 'offline-liveness');
