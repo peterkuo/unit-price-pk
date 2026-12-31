@@ -137,7 +137,8 @@ const messages = {
     "p_b3g1": "Buy 3 Get 1",
     "p_second50": "2nd 50% off",
     "p_pctOff": "% off",
-    "p_amtOff": "− Amount off"
+    "p_amtOff": "− Amount off",
+    "shareApp": "Share this app"
   },
   "zh-TW": {
     "name": "繁體中文",
@@ -275,7 +276,8 @@ const messages = {
     "p_b3g1": "買三送一",
     "p_second50": "第二件半價",
     "p_pctOff": "減 %（例 12=88折）",
-    "p_amtOff": "現折金額（券）"
+    "p_amtOff": "現折金額（券）",
+    "shareApp": "分享這個 App"
   },
   "zh-CN": {
     "name": "简体中文",
@@ -413,7 +415,8 @@ const messages = {
     "p_b3g1": "买三送一",
     "p_second50": "第二件半价",
     "p_pctOff": "立减 %",
-    "p_amtOff": "立减金额"
+    "p_amtOff": "立减金额",
+    "shareApp": "分享这个 App"
   },
   "ja": {
     "name": "日本語",
@@ -551,7 +554,8 @@ const messages = {
     "p_b3g1": "3個買うと1個無料",
     "p_second50": "2個目半額",
     "p_pctOff": "% 割引",
-    "p_amtOff": "値引額"
+    "p_amtOff": "値引額",
+    "shareApp": "このアプリを共有"
   },
   "ko": {
     "name": "한국어",
@@ -689,7 +693,8 @@ const messages = {
     "p_b3g1": "3+1",
     "p_second50": "2번째 50% 할인",
     "p_pctOff": "% 할인",
-    "p_amtOff": "금액 할인"
+    "p_amtOff": "금액 할인",
+    "shareApp": "이 앱 공유하기"
   },
   "es": {
     "name": "Español",
@@ -827,7 +832,8 @@ const messages = {
     "p_b3g1": "4×3",
     "p_second50": "2.ª al 50%",
     "p_pctOff": "% dto.",
-    "p_amtOff": "− Cupón"
+    "p_amtOff": "− Cupón",
+    "shareApp": "Compartir esta app"
   },
   "pt": {
     "name": "Português",
@@ -965,7 +971,8 @@ const messages = {
     "p_b3g1": "Leve 4 pague 3",
     "p_second50": "2ª com 50%",
     "p_pctOff": "% off",
-    "p_amtOff": "− Cupom"
+    "p_amtOff": "− Cupom",
+    "shareApp": "Compartilhar este app"
   },
   "fr": {
     "name": "Français",
@@ -1103,7 +1110,8 @@ const messages = {
     "p_b3g1": "3+1 offert",
     "p_second50": "2e à −50%",
     "p_pctOff": "% remise",
-    "p_amtOff": "− Coupon"
+    "p_amtOff": "− Coupon",
+    "shareApp": "Partager cette app"
   },
   "de": {
     "name": "Deutsch",
@@ -1241,7 +1249,8 @@ const messages = {
     "p_b3g1": "4 für 3",
     "p_second50": "2. −50%",
     "p_pctOff": "% Rabatt",
-    "p_amtOff": "− Coupon"
+    "p_amtOff": "− Coupon",
+    "shareApp": "Diese App teilen"
   },
   "it": {
     "name": "Italiano",
@@ -1379,7 +1388,8 @@ const messages = {
     "p_b3g1": "4×3",
     "p_second50": "2° −50%",
     "p_pctOff": "% sconto",
-    "p_amtOff": "− Buono"
+    "p_amtOff": "− Buono",
+    "shareApp": "Condividi questa app"
   },
   "ru": {
     "name": "Русский",
@@ -1517,7 +1527,8 @@ const messages = {
     "p_b3g1": "3+1",
     "p_second50": "2-й −50%",
     "p_pctOff": "% скидка",
-    "p_amtOff": "− Купон"
+    "p_amtOff": "− Купон",
+    "shareApp": "Поделиться приложением"
   },
   "tr": {
     "name": "Türkçe",
@@ -1655,7 +1666,8 @@ const messages = {
     "p_b3g1": "3+1",
     "p_second50": "2.’ye %50",
     "p_pctOff": "% indirim",
-    "p_amtOff": "− Kupon"
+    "p_amtOff": "− Kupon",
+    "shareApp": "Bu uygulamayı paylaş"
   },
   "ar": {
     "name": "العربية",
@@ -1793,7 +1805,8 @@ const messages = {
     "p_b3g1": "3+1",
     "p_second50": "الثاني −50%",
     "p_pctOff": "خصم %",
-    "p_amtOff": "− قسيمة"
+    "p_amtOff": "− قسيمة",
+    "shareApp": "شارك هذا التطبيق"
   },
   "hi": {
     "name": "हिन्दी",
@@ -1931,7 +1944,8 @@ const messages = {
     "p_b3g1": "3+1",
     "p_second50": "दूसरा 50% कम",
     "p_pctOff": "% छूट",
-    "p_amtOff": "− कूपन"
+    "p_amtOff": "− कूपन",
+    "shareApp": "यह ऐप शेयर करें"
   },
   "bn": {
     "name": "বাংলা",
@@ -2069,7 +2083,8 @@ const messages = {
     "p_b3g1": "3+1",
     "p_second50": "২য়টি −50%",
     "p_pctOff": "% ছাড়",
-    "p_amtOff": "− কুপন"
+    "p_amtOff": "− কুপন",
+    "shareApp": "এই অ্যাপটি শেয়ার করুন"
   },
   "id": {
     "name": "Bahasa Indonesia",
@@ -2207,7 +2222,8 @@ const messages = {
     "p_b3g1": "3+1",
     "p_second50": "Ke-2 −50%",
     "p_pctOff": "% diskon",
-    "p_amtOff": "− Kupon"
+    "p_amtOff": "− Kupon",
+    "shareApp": "Bagikan aplikasi ini"
   },
   "vi": {
     "name": "Tiếng Việt",
@@ -2345,7 +2361,8 @@ const messages = {
     "p_b3g1": "Mua 3 tặng 1",
     "p_second50": "Món 2 −50%",
     "p_pctOff": "Giảm %",
-    "p_amtOff": "− Coupon"
+    "p_amtOff": "− Coupon",
+    "shareApp": "Chia sẻ ứng dụng này"
   },
   "th": {
     "name": "ไทย",
@@ -2483,7 +2500,8 @@ const messages = {
     "p_b3g1": "3 แถม 1",
     "p_second50": "ชิ้น 2 −50%",
     "p_pctOff": "ลด %",
-    "p_amtOff": "− คูปอง"
+    "p_amtOff": "− คูปอง",
+    "shareApp": "แชร์แอปนี้"
   }
 };
 
